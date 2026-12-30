@@ -104,22 +104,22 @@
     1: {
       badge: 'Zone 1 / 4',
       title: 'Barre de recherche résident',
-      desc: 'Tout en haut au centre (et sélecteur rapide à droite) : tapez un nom ou ouvrez le trombinoscope pour accéder en un clic au dossier complet du résident.'
+      desc: 'Tapez un nom ou ouvrez le trombinoscope pour accéder au dossier.'
     },
     2: {
       badge: 'Zone 2 / 4',
       title: 'Alertes du jour & Urgences',
-      desc: 'Colonne de gauche : accès immédiat aux liens critiques (Dossier de liaison / DLU, prescriptions) et suivi visuel des situations urgentes ou mouvements.'
+      desc: 'Accès direct au DLU, prescriptions et situations urgentes.'
     },
     3: {
       badge: 'Zone 3 / 4',
-      title: 'Transmissions soins récentes',
-      desc: 'En haut à droite : les dernières transmissions avec leurs pastilles O (cible ouverte) et C (clôturée) pour une prise de poste immédiate et fiable.'
+      title: 'Transmissions récentes',
+      desc: 'Dernières relèves avec pastilles O (ouverte) et C (clôturée).'
     },
     4: {
       badge: 'Zone 4 / 4',
-      title: 'Activités, séances & tâches en attente',
-      desc: 'Au centre et à droite : visualisez les ateliers du jour, séances paramédicales et tâches à suivre pour anticiper l’organisation de votre unité.'
+      title: 'Activités, séances & tâches',
+      desc: 'Ateliers, séances et tâches en attente de votre unité.'
     }
   };
 
@@ -844,10 +844,10 @@
       const unit = chip.dataset.unit;
       document.querySelectorAll('#unit-filter-pills .unit-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
       document.getElementById('active-unit-badge').textContent = `Filtre actif : ${unit}`;
-      document.getElementById('fp-residents').innerHTML = `Présents, absents et hospitalisés rattachés à <strong>${unit}</strong> visibles en un coup d'œil.`;
-      document.getElementById('fp-trans').innerHTML = `Tri par unité <strong>${unit}</strong>, catégorie (soins, éducatif, médical), métier ou non lues / importantes.`;
-      document.getElementById('fp-alerts').innerHTML = `Exactement les tâches et retards inscrits sur le secteur <strong>${unit}</strong>.`;
-      document.getElementById('fp-agenda').innerHTML = `RDV médicaux, séances et activités du jour filtrés sur <strong>${unit}</strong> ou par professionnel.`;
+      document.getElementById('fp-residents').innerHTML = `Présents, absents, hospitalisés (<strong>${unit}</strong>).`;
+      document.getElementById('fp-trans').innerHTML = `Par unité <strong>${unit}</strong>, métier ou non lues.`;
+      document.getElementById('fp-alerts').innerHTML = `Tâches & retards du secteur <strong>${unit}</strong>.`;
+      document.getElementById('fp-agenda').innerHTML = `RDV, séances & activités (<strong>${unit}</strong>).`;
     });
   });
 

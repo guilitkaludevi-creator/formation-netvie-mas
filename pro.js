@@ -9,8 +9,13 @@
   const STORAGE_THEME = 'netvie_formation_theme_v1';
 
   const DEFAULT_STATE = {
+    clientId: '',
+    sessionCode: '',
+    nickname: '',
+    avatar: '🦊',
     role: '',
     name: '',
+    quizStartedAt: null,
     activeTab: 'guide',
     activeModule: 0,
     doneModules: {},
@@ -27,6 +32,11 @@
       submittedAt: null
     }
   };
+
+  function makeClientId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+    return `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
 
   function loadState() {
     try {
@@ -50,9 +60,19 @@
     }
   }
   let state = loadState();
+  if (!state.clientId) { state.clientId = makeClientId(); saveState(); }
+  let liveScores = [];
+  let pendingNewSession = '';
+  let liveUnsubScores = null;
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const fmtElapsed = (ms) => {
+    const s = Math.max(0, Math.round((ms || 0) / 1000));
+    const m = Math.floor(s / 60), r = s % 60;
+    return m ? `${m}m${String(r).padStart(2, '0')}s` : `${r}s`;
+  };
 
   /* ======================================================================
      8 Concrete MAS Quiz Scenarios (synced between Guide flash cards & Quiz tab)
@@ -440,15 +460,18 @@
     document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tab));
     document.getElementById('view-guide').classList.toggle('is-active', tab === 'guide');
     document.getElementById('view-quiz').classList.toggle('is-active', tab === 'quiz');
+    document.getElementById('view-podium').classList.toggle('is-active', tab === 'podium');
     document.getElementById('view-eval').classList.toggle('is-active', tab === 'eval');
+    if (tab === 'podium') renderPodium();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-  /* Profile */
+  /* Profile (Surnom, Avatar & Métier) */
   function renderProfile() {
     document.querySelectorAll('#role-chips .role-chip').forEach((c) => c.classList.toggle('is-active', c.dataset.role === state.role));
-    document.getElementById('pro-name').value = state.name || '';
+    document.querySelectorAll('#avatar-chips .avatar-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.avatar === (state.avatar || '🦊')));
+    document.getElementById('pro-name').value = state.nickname || state.name || '';
   }
   document.querySelectorAll('#role-chips .role-chip').forEach((c) => {
     c.addEventListener('click', () => {
@@ -456,11 +479,26 @@
       saveState();
       renderProfile();
       if (state.activeModule === 4) renderModule();
+      if (Object.keys(state.quizAnswers).length > 0) pushLiveScore();
     });
   });
+  document.querySelectorAll('#avatar-chips .avatar-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.avatar = b.dataset.avatar;
+      saveState();
+      renderProfile();
+      if (Object.keys(state.quizAnswers).length > 0) pushLiveScore();
+    });
+  });
+  let nameSyncTimer = null;
   document.getElementById('pro-name').addEventListener('input', (e) => {
+    state.nickname = e.target.value;
     state.name = e.target.value;
     saveState();
+    clearTimeout(nameSyncTimer);
+    nameSyncTimer = setTimeout(() => {
+      if (Object.keys(state.quizAnswers).length > 0) pushLiveScore();
+    }, 500);
   });
 
   /* Quiz Helper */
@@ -502,12 +540,156 @@
   }
 
   function answerQuestion(qId, optIdx) {
+    if (!state.nickname.trim()) {
+      const autoNick = `Pro #${String(Math.floor(100 + Math.random() * 900))}`;
+      state.nickname = autoNick;
+      state.name = autoNick;
+      document.getElementById('pro-name').value = autoNick;
+      showToast(`Surnom attribué : ${autoNick} (modifiable en haut)`);
+    }
+    if (!state.quizStartedAt) state.quizStartedAt = Date.now();
     state.quizAnswers[qId] = optIdx;
     saveState();
     updateProgressUI();
     renderQuizTab();
     renderModule();
+    pushLiveScore();
   }
+
+  /* Live Firestore Sync & Podium */
+  function getEffectiveNickname() {
+    return (state.nickname || state.name || '').trim() || 'Participant';
+  }
+  function pushLiveScore() {
+    if (!window.NetVieLive || window.NetVieLive.status !== 'online') return;
+    const { answered, score, total } = getQuizStats();
+    const elapsedMs = state.quizStartedAt ? Math.max(0, Date.now() - state.quizStartedAt) : 0;
+    window.NetVieLive.saveQuizScore({
+      clientId: state.clientId,
+      sessionCode: state.sessionCode || window.NetVieLive.sessionCode,
+      nickname: getEffectiveNickname(),
+      avatar: state.avatar || '🦊',
+      role: state.role || '',
+      answers: state.quizAnswers,
+      answeredCount: answered,
+      score,
+      completed: answered === total,
+      elapsedMs
+    }).catch((err) => console.warn('[Pro] Live score sync error:', err));
+  }
+  function pushLiveEval() {
+    if (!window.NetVieLive || window.NetVieLive.status !== 'online') return;
+    const { score } = getQuizStats();
+    window.NetVieLive.saveEvaluation({
+      clientId: state.clientId,
+      sessionCode: state.sessionCode || window.NetVieLive.sessionCode,
+      nickname: getEffectiveNickname(),
+      role: state.role || '',
+      unit: state.eval.unit || '',
+      stars: state.eval.stars,
+      clarte: state.eval.criteria.clarte || 0,
+      utilite: state.eval.criteria.utilite || 0,
+      confiance: state.eval.criteria.confiance || 0,
+      rythme: state.eval.criteria.rythme || 0,
+      accessStatus: state.eval.access || '',
+      liked: state.eval.liked || '',
+      needs: state.eval.needs || '',
+      quizScore: score
+    }).catch((err) => console.warn('[Pro] Live eval sync error:', err));
+  }
+
+  function renderPodium() {
+    const stage = document.getElementById('pro-podium-stage');
+    const list = document.getElementById('pro-ranking-list');
+    const cntPill = document.getElementById('podium-count-pill');
+    if (!stage || !list) return;
+    cntPill.textContent = `${liveScores.length} participant${liveScores.length > 1 ? 's' : ''}`;
+
+    if (!liveScores.length) {
+      stage.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--text-muted);">
+        <div style="font-size:36px;margin-bottom:6px;">🏆</div>
+        <strong>Aucun score pour le moment</strong>
+        <p style="margin:6px 0 0;font-size:13px;">Choisissez un surnom et répondez au Quiz pour monter sur le podium en direct !</p>
+      </div>`;
+      list.innerHTML = '';
+      return;
+    }
+
+    const p1 = liveScores[0], p2 = liveScores[1], p3 = liveScores[2];
+    const slotHTML = (p, rank, cls, medal) => p ? `
+      <div class="podium-slot">
+        <div class="podium-avatar">${esc(p.avatar || '🦊')}</div>
+        <div class="podium-name">${esc(p.nickname || 'Pro')}${p.clientId === state.clientId ? ' ⭐' : ''}</div>
+        <div class="podium-meta">${esc(p.role || 'Pro')}${p.elapsedMs ? ` • ${fmtElapsed(p.elapsedMs)}` : ''}</div>
+        <div class="podium-block ${cls}">
+          <span class="podium-rank">${medal}</span>
+          <span class="podium-score">${p.score || 0}/${p.totalQuestions || 8}</span>
+        </div>
+      </div>` : `<div class="podium-slot" style="opacity:0.35;"><div class="podium-avatar">•</div><div class="podium-name">—</div><div class="podium-block ${cls}"><span class="podium-rank">${medal}</span></div></div>`;
+
+    stage.innerHTML = `<div class="podium-grid">
+      ${slotHTML(p2, 2, 'p2', '🥈')}
+      ${slotHTML(p1, 1, 'p1', '🥇')}
+      ${slotHTML(p3, 3, 'p3', '🥉')}
+    </div>`;
+
+    list.innerHTML = liveScores.map((p, i) => {
+      const isMe = p.clientId === state.clientId;
+      return `<div class="rank-row ${isMe ? 'is-me' : ''}">
+        <div class="rank-left">
+          <span class="rank-num">#${i + 1}</span>
+          <span style="font-size:20px;">${esc(p.avatar || '🦊')}</span>
+          <div style="min-width:0;">
+            <strong style="font-size:13.5px;">${esc(p.nickname || 'Pro')}</strong>${isMe ? ' <span class="pill teal" style="padding:1px 6px;font-size:10px;">Vous</span>' : ''}<br>
+            <span style="font-size:11.5px;color:var(--text-muted);">${esc(p.role || 'Participant')} • ${p.answeredCount || 0}/8 répondu${p.elapsedMs ? ` • ${fmtElapsed(p.elapsedMs)}` : ''}</span>
+          </div>
+        </div>
+        <span class="pill ${i === 0 ? 'amber' : 'accent'}" style="font-size:13px;">${p.score || 0}/8</span>
+      </div>`;
+    }).join('');
+  }
+
+  function wireLiveSync() {
+    if (!window.NetVieLive) return;
+    const pill = document.getElementById('live-status-pill');
+    window.NetVieLive.onStatus((st) => {
+      if (!pill) return;
+      if (st === 'online') { pill.textContent = '● En direct'; pill.classList.add('is-online'); }
+      else { pill.textContent = '● Mode local'; pill.classList.remove('is-online'); }
+    });
+    window.NetVieLive.onSession(({ sessionCode }) => {
+      if (!sessionCode) return;
+      if (!state.sessionCode) { state.sessionCode = sessionCode; saveState(); }
+      else if (state.sessionCode !== sessionCode) {
+        pendingNewSession = sessionCode;
+        const ban = document.getElementById('new-session-banner');
+        if (ban) ban.style.display = 'block';
+      }
+      if (liveUnsubScores) liveUnsubScores();
+      liveUnsubScores = window.NetVieLive.subscribeScores(sessionCode, (rows) => {
+        liveScores = rows;
+        if (state.activeTab === 'podium') renderPodium();
+      });
+    });
+  }
+  if (window.NetVieLive) wireLiveSync();
+  window.addEventListener('netvie-live-ready', wireLiveSync, { once: true });
+
+  document.getElementById('btn-join-new-session')?.addEventListener('click', () => {
+    if (!pendingNewSession) return;
+    state.sessionCode = pendingNewSession;
+    state.quizAnswers = {};
+    state.quizStartedAt = null;
+    state.eval = JSON.parse(JSON.stringify(DEFAULT_STATE.eval));
+    saveState();
+    document.getElementById('new-session-banner').style.display = 'none';
+    updateProgressUI();
+    renderQuizTab();
+    renderModule();
+    renderEval();
+    renderPodium();
+    showToast('Prêt pour la nouvelle session !');
+  });
 
   function bindQuizButtons(container) {
     container.querySelectorAll('.quiz-opt').forEach((btn) => {
@@ -832,8 +1014,9 @@
     state.eval.submitted = true;
     state.eval.submittedAt = new Date().toISOString();
     saveState();
+    pushLiveEval();
     renderEval();
-    showToast('Évaluation validée, merci !');
+    showToast('Évaluation envoyée, merci !');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 

@@ -592,6 +592,7 @@
   function closeQrModal() { if (qrModal) qrModal.classList.remove('is-open'); }
   document.getElementById('btn-qr')?.addEventListener('click', openQrModal);
   document.getElementById('btn-qr-cover')?.addEventListener('click', openQrModal);
+  document.getElementById('btn-qr-slide16')?.addEventListener('click', openQrModal);
   document.getElementById('qr-close')?.addEventListener('click', closeQrModal);
   qrModal?.addEventListener('click', (e) => { if (e.target === qrModal) closeQrModal(); });
   document.getElementById('btn-copy-pro-url')?.addEventListener('click', () => {
@@ -600,17 +601,196 @@
     else fallbackCopy(url);
   });
 
+  /* Live Podium & Evaluations Modal (Firestore Real-Time) */
+  const QUIZ_META = [
+    { label: 'Q1 • Session personnelle', ans: 1 },
+    { label: 'Q2 • Boîte Filtres', ans: 0 },
+    { label: 'Q3 • Rédaction factuelle', ans: 2 },
+    { label: 'Q4 • Ciblée DAR & 0 doublon', ans: 1 },
+    { label: 'Q5 • Fenêtre 2h / 8h', ans: 1 },
+    { label: 'Q6 • Non réalisé motivé', ans: 2 },
+    { label: 'Q7 • Seuils d’alerte Relevés', ans: 1 },
+    { label: 'Q8 • Ordre DLU urgences', ans: 1 }
+  ];
+  const podiumModal = document.getElementById('podium-modal');
+  let liveScoresData = [];
+  let liveEvalsData = [];
+  let unsubTrScores = null;
+  let unsubTrEvals = null;
+  const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const fmtElapsed = (ms) => {
+    const s = Math.max(0, Math.round((ms || 0) / 1000));
+    const m = Math.floor(s / 60), r = s % 60;
+    return m ? `${m}m${String(r).padStart(2, '0')}s` : `${r}s`;
+  };
+
+  function openPodiumModal() { if (podiumModal) { podiumModal.classList.add('is-open'); renderTrainerPodium(); renderTrainerEvals(); } }
+  function closePodiumModal() { if (podiumModal) podiumModal.classList.remove('is-open'); }
+  document.getElementById('btn-podium')?.addEventListener('click', openPodiumModal);
+  document.getElementById('btn-podium-slide16')?.addEventListener('click', openPodiumModal);
+  document.getElementById('pod-close')?.addEventListener('click', closePodiumModal);
+  document.getElementById('pod-open-qr')?.addEventListener('click', () => { closePodiumModal(); openQrModal(); });
+  podiumModal?.addEventListener('click', (e) => { if (e.target === podiumModal) closePodiumModal(); });
+
+  document.querySelectorAll('#pod-tabs .seg-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const t = tab.dataset.podtab;
+      document.querySelectorAll('#pod-tabs .seg-tab').forEach((b) => b.classList.toggle('is-active', b === tab));
+      document.getElementById('pod-pane-quiz').style.display = t === 'quiz' ? 'block' : 'none';
+      document.getElementById('pod-pane-evals').style.display = t === 'evals' ? 'block' : 'none';
+    });
+  });
+
+  function renderTrainerPodium() {
+    const stage = document.getElementById('tr-podium-stage');
+    const rankList = document.getElementById('tr-ranking-list');
+    const qList = document.getElementById('tr-qstats-list');
+    const statsPill = document.getElementById('pod-stats-pill');
+    if (!stage) return;
+
+    const done = liveScoresData.filter((r) => r.completed).length;
+    statsPill.textContent = `${liveScoresData.length} participant${liveScoresData.length > 1 ? 's' : ''} • ${done} terminé${done > 1 ? 's' : ''}`;
+
+    if (!liveScoresData.length) {
+      stage.innerHTML = `<div style="text-align:center;padding:22px;color:var(--text-muted);">
+        <div style="font-size:38px;margin-bottom:6px;">🏆</div>
+        <strong>En attente des premières réponses…</strong>
+        <p style="margin:6px 0 0;font-size:12.5px;">Affichez le <strong>QR code</strong> pour que les professionnels rejoignent le quiz avec leur surnom !</p>
+      </div>`;
+      rankList.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);">Aucun participant connecté pour cette session.</div>';
+    } else {
+      const p1 = liveScoresData[0], p2 = liveScoresData[1], p3 = liveScoresData[2];
+      const slot = (p, cls, medal) => p ? `
+        <div class="podium-slot">
+          <div class="podium-avatar">${escHtml(p.avatar || '🦊')}</div>
+          <div class="podium-name">${escHtml(p.nickname || 'Pro')}</div>
+          <div class="podium-meta">${escHtml(p.role || 'Pro')}${p.elapsedMs ? ` • ${fmtElapsed(p.elapsedMs)}` : ''}</div>
+          <div class="podium-block ${cls}"><span class="podium-rank">${medal}</span><span class="podium-score">${p.score || 0}/${p.totalQuestions || 8}</span></div>
+        </div>` : `<div class="podium-slot" style="opacity:0.3;"><div class="podium-avatar">•</div><div class="podium-name">—</div><div class="podium-block ${cls}"><span class="podium-rank">${medal}</span></div></div>`;
+      stage.innerHTML = `<div class="podium-grid">${slot(p2,'p2','🥈')}${slot(p1,'p1','🥇')}${slot(p3,'p3','🥉')}</div>`;
+
+      rankList.innerHTML = liveScoresData.map((p, i) => `
+        <div class="rank-row">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <strong style="width:24px;color:var(--text-accent);">#${i + 1}</strong>
+            <span style="font-size:19px;">${escHtml(p.avatar || '🦊')}</span>
+            <div style="min-width:0;"><strong style="font-size:13px;">${escHtml(p.nickname || 'Pro')}</strong><br><span style="font-size:11px;color:var(--text-muted);">${escHtml(p.role || 'Pro')} • ${p.answeredCount || 0}/8${p.elapsedMs ? ` • ${fmtElapsed(p.elapsedMs)}` : ''}</span></div>
+          </div>
+          <span class="pill ${i === 0 ? 'amber' : 'accent'}" style="font-size:12.5px;">${p.score || 0}/8</span>
+        </div>`).join('');
+    }
+
+    qList.innerHTML = QUIZ_META.map((qm, idx) => {
+      let total = 0, ok = 0;
+      liveScoresData.forEach((p) => {
+        const a = p.answers && p.answers[String(idx)];
+        if (a !== undefined) { total++; if (Number(a) === qm.ans) ok++; }
+      });
+      const pct = total ? Math.round((ok / total) * 100) : 0;
+      const cls = !total ? '' : pct >= 75 ? 'good' : pct < 50 ? 'warn' : '';
+      return `<div class="qbar-row">
+        <div class="qbar-head"><span>${qm.label}</span><strong>${total ? `${pct}% (${ok}/${total})` : '—'}</strong></div>
+        <div class="qbar-track"><div class="qbar-fill ${cls}" style="width:${pct}%;"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderTrainerEvals() {
+    const sumEl = document.getElementById('tr-evals-summary');
+    const listEl = document.getElementById('tr-evals-list');
+    const cntEl = document.getElementById('pod-eval-count');
+    if (!sumEl) return;
+    cntEl.textContent = String(liveEvalsData.length);
+    if (!liveEvalsData.length) {
+      sumEl.innerHTML = `<div class="glass-card card-pad" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Aucune évaluation reçue pour cette session.</div>`;
+      listEl.innerHTML = '';
+      return;
+    }
+    const avg = (fn) => {
+      const vals = liveEvalsData.map(fn).filter((v) => v > 0);
+      return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+    };
+    const avgStars = avg((e) => e.stars);
+    const helpCount = liveEvalsData.filter((e) => e.accessStatus === 'help').length;
+    const crits = [
+      ['Clarté', avg((e) => e.clarte)],
+      ['Utilité', avg((e) => e.utilite)],
+      ['Confiance jour J', avg((e) => e.confiance)],
+      ['Rythme (2h)', avg((e) => e.rythme)]
+    ];
+    sumEl.innerHTML = `
+      <div class="glass-card card-pad" style="text-align:center;">
+        <div style="font-size:34px;font-weight:800;color:#fbbf24;">★ ${avgStars.toFixed(1)} / 5</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);margin:4px 0 8px;">${liveEvalsData.length} évaluation${liveEvalsData.length > 1 ? 's' : ''} reçue${liveEvalsData.length > 1 ? 's' : ''}</div>
+        ${helpCount ? `<span class="glass-pill-badge danger">⚠️ ${helpCount} pro(s) ont un souci d’accès SI</span>` : '<span class="glass-pill-badge emerald">✅ Tous les accès signalés sont OK</span>'}
+      </div>
+      <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:7px;">
+        ${crits.map(([lbl, v]) => `<div class="qbar-row"><div class="qbar-head"><span>${lbl}</span><strong>${v.toFixed(1)} / 5</strong></div><div class="qbar-track"><div class="qbar-fill good" style="width:${(v/5)*100}%;"></div></div></div>`).join('')}
+      </div>`;
+    listEl.innerHTML = liveEvalsData.map((e) => `
+      <div class="rank-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div style="display:flex;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap;">
+          <strong>${escHtml(e.nickname || 'Anonyme')} ${e.role ? `• ${escHtml(e.role)}` : ''} ${e.unit ? `(${escHtml(e.unit)})` : ''}</strong>
+          <span>${'★'.repeat(e.stars || 0)}${'☆'.repeat(5 - (e.stars || 0))} • Quiz ${e.quizScore || 0}/8</span>
+        </div>
+        ${e.liked ? `<div style="font-size:12px;color:var(--emerald-text);">👍 ${escHtml(e.liked)}</div>` : ''}
+        ${e.needs ? `<div style="font-size:12px;color:var(--amber-text);">❓ ${escHtml(e.needs)}</div>` : ''}
+      </div>`).join('');
+  }
+
+  document.getElementById('pod-new-session')?.addEventListener('click', async () => {
+    if (!window.NetVieLive || window.NetVieLive.status !== 'online') {
+      showToast('Non connecté à Firestore.');
+      return;
+    }
+    if (!confirm('Démarrer une nouvelle session vierge ? Le podium actuel sera archivé sous l’ancien code session.')) return;
+    await window.NetVieLive.startNewSession('Rappel NetVie MAS');
+    showToast('Nouvelle session en direct démarrée !');
+  });
+
+  document.getElementById('pod-export-csv')?.addEventListener('click', () => {
+    const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = liveScoresData.map((p, i) => [i + 1, p.nickname, p.role, p.score, p.totalQuestions || 8, p.answeredCount || 0, Math.round((p.elapsedMs || 0) / 1000)].map(csvCell).join(';'));
+    const csv = '\uFEFF' + [['Rang','Surnom','Métier','Score','Total','Répondu','Temps (s)'].map(csvCell).join(';'), ...rows].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `podium-netvie-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    showToast('Podium exporté en CSV.');
+  });
+
+  function wireTrainerLive() {
+    if (!window.NetVieLive) return;
+    const pill = document.getElementById('pod-live-pill');
+    const lbl = document.getElementById('pod-session-label');
+    window.NetVieLive.onStatus((st) => {
+      if (!pill) return;
+      if (st === 'online') { pill.textContent = '● En direct'; pill.className = 'glass-pill-badge emerald'; }
+      else { pill.textContent = '● Local'; pill.className = 'glass-pill-badge amber'; }
+    });
+    window.NetVieLive.onSession(({ sessionCode }) => {
+      if (lbl) lbl.textContent = `Session : ${sessionCode}`;
+      if (unsubTrScores) unsubTrScores();
+      if (unsubTrEvals) unsubTrEvals();
+      unsubTrScores = window.NetVieLive.subscribeScores(sessionCode, (rows) => { liveScoresData = rows; renderTrainerPodium(); });
+      unsubTrEvals = window.NetVieLive.subscribeEvaluations(sessionCode, (rows) => { liveEvalsData = rows; renderTrainerEvals(); });
+    });
+  }
+  if (window.NetVieLive) wireTrainerLive();
+  window.addEventListener('netvie-live-ready', wireTrainerLive, { once: true });
+
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', (e) => {
     const tag = e.target.tagName;
     if (tag === 'TEXTAREA' || tag === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
     if (e.key === 'Escape') {
+      if (podiumModal?.classList.contains('is-open')) return closePodiumModal();
       if (qrModal?.classList.contains('is-open')) return closeQrModal();
       if (overviewModal.classList.contains('is-open')) return closeOverview();
       if (document.body.classList.contains('presentation-mode')) setPresentationMode(false);
       return;
     }
-    if (overviewModal.classList.contains('is-open') || qrModal?.classList.contains('is-open')) return;
+    if (overviewModal.classList.contains('is-open') || qrModal?.classList.contains('is-open') || podiumModal?.classList.contains('is-open')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goToSlide(current + 1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goToSlide(current - 1); }
     else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }

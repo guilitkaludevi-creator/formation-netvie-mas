@@ -51,6 +51,10 @@
       </div>
 
       <div class="topbar-right">
+        <button class="glass-btn" id="btn-podium" type="button" title="Afficher le podium et les résultats en direct" aria-label="Podium en direct">
+          <span aria-hidden="true">🏆</span>
+          <span class="btn-label">Podium</span>
+        </button>
         <button class="glass-btn" id="btn-qr" type="button" title="Afficher le QR code pour les participants (mobile & PC)" aria-label="Accès Pros QR Code">
           <span aria-hidden="true">📱</span>
           <span class="btn-label-short">QR</span>
@@ -1325,6 +1329,10 @@
               <div class="callout emerald">
                 <div class="callout-title"><span>Des questions ?</span></div>
                 <p>Merci pour votre implication — et très bon démarrage sur NetVie !</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                  <button class="glass-btn glass-btn-sm glass-btn-primary" type="button" id="btn-podium-slide16">🏆 Voir le podium en direct</button>
+                  <button class="glass-btn glass-btn-sm" type="button" id="btn-qr-slide16">📱 QR Code</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1432,9 +1440,61 @@
       </div>
     </div>
   </div>
+  <!-- Live Podium & Quiz Results Modal (Firestore Real-Time) -->
+  <div class="modal-backdrop" id="podium-modal" role="dialog" aria-modal="true" aria-label="Podium et résultats en direct">
+    <div class="overview-shell glass-surface" style="max-width:980px;width:min(96vw,980px);max-height:92vh;">
+      <div class="modal-bar" style="flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong>🏆 Résultats &amp; Podium en direct</strong>
+          <span class="glass-pill-badge amber" id="pod-live-pill">● Local</span>
+          <span class="glass-pill-badge teal" id="pod-stats-pill">0 participant</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button class="glass-btn glass-btn-sm" id="pod-new-session" type="button" title="Démarrer une nouvelle session vierge pour le prochain groupe">🔄 Nouvelle session</button>
+          <button class="glass-btn glass-btn-sm" id="pod-export-csv" type="button">📥 CSV</button>
+          <button class="glass-btn glass-btn-sm" id="pod-open-qr" type="button">📱 QR</button>
+          <button class="glass-btn glass-btn-sm glass-btn-primary" id="pod-close" type="button">Fermer (Échap)</button>
+        </div>
+      </div>
+
+      <div style="padding:10px 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;flex-shrink:0;">
+        <div class="seg-tabs" id="pod-tabs">
+          <button class="seg-tab is-active" type="button" data-podtab="quiz">🏆 Podium &amp; Quiz</button>
+          <button class="seg-tab" type="button" data-podtab="evals">⭐ Évaluations (<span id="pod-eval-count">0</span>)</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--text-muted);" id="pod-session-label">Session : session-1</span>
+      </div>
+
+      <div style="padding:14px 16px 18px;overflow-y:auto;flex:1;min-height:0;">
+        <div id="pod-pane-quiz">
+          <div id="tr-podium-stage" class="glass-card card-pad" style="margin-bottom:12px;"></div>
+          <div class="grid-2" style="gap:12px;align-items:start;">
+            <div class="glass-card card-pad">
+              <h3 class="card-title">Classement complet</h3>
+              <div id="tr-ranking-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </div>
+            <div class="glass-card card-pad">
+              <h3 class="card-title">Taux de réussite par question (Q1–Q8)</h3>
+              <div id="tr-qstats-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pod-pane-evals" style="display:none;">
+          <div id="tr-evals-summary" class="grid-2" style="gap:12px;margin-bottom:12px;"></div>
+          <div class="glass-card card-pad">
+            <h3 class="card-title">Retours &amp; commentaires en direct</h3>
+            <div id="tr-evals-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast feedback -->
   <div class="toast glass-surface" id="toast" role="status" aria-live="polite"></div>
 
+  <script type="module" src="firebase-live.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -31,10 +31,12 @@
       <nav class="desktop-tabs" aria-label="Navigation principale">
         <button class="nav-tab is-active" type="button" data-tab="guide">📖 Suivi</button>
         <button class="nav-tab" type="button" data-tab="quiz">🎯 Quiz <span id="desk-quiz-badge" class="pill" style="padding:1px 7px;font-size:10.5px;">0/8</span></button>
+        <button class="nav-tab" type="button" data-tab="podium">🏆 Podium</button>
         <button class="nav-tab" type="button" data-tab="eval">⭐ Évaluation</button>
       </nav>
 
       <div class="topbar-actions">
+        <span class="live-pill" id="live-status-pill" title="Synchronisation en direct">● Local</span>
         <a class="btn btn-sm btn-teal" href="https://fondation-sjd.netsoins.com/" target="_blank" rel="noopener" title="Ouvrir NetVie">NetVie ↗</a>
         <button class="btn btn-icon" id="btn-theme" type="button" title="Changer le thème" aria-label="Changer le thème">
           <span id="theme-ico">☀️</span>
@@ -42,22 +44,43 @@
       </div>
     </header>
 
-    <!-- Optional Lightweight Profile Bar (No Login) -->
-    <section class="glass-card profile-card" aria-label="Votre profil (optionnel, local)">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-          <strong style="font-size:13.5px;">Votre métier (optionnel)</strong>
-          <span class="pill emerald">Aucun compte requis</span>
+    <!-- New session banner (shown if trainer starts a new live session) -->
+    <div id="new-session-banner" class="glass-card" style="display:none;margin-bottom:12px;border-color:var(--amber-border);background:var(--amber-bg);padding:12px 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:13px;color:var(--amber-text);font-weight:700;">🔄 Une nouvelle session en direct vient d’être lancée par le formateur.</span>
+        <button class="btn btn-sm btn-primary" type="button" id="btn-join-new-session">Rejoindre la session</button>
+      </div>
+    </div>
+
+    <!-- Surnom, Avatar & Métier Card (Zero Login) -->
+    <section class="glass-card profile-card" id="profile-card" aria-label="Votre surnom et métier pour le podium">
+      <div style="flex:1;min-width:220px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap;">
+          <strong style="font-size:13.5px;">Votre surnom pour le podium</strong>
+          <span class="pill emerald">Sans connexion</span>
         </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <input class="input-glass" id="pro-name" type="text" placeholder="Ex. SuperAS, Loulou, TeamIDE…" maxlength="30" aria-label="Votre surnom pour le quiz et le podium" style="flex:1;min-width:170px;">
+        </div>
+        <div class="avatar-row" id="avatar-chips" role="group" aria-label="Choisir un avatar">
+          <button class="avatar-btn is-active" type="button" data-avatar="🦊">🦊</button>
+          <button class="avatar-btn" type="button" data-avatar="🦉">🦉</button>
+          <button class="avatar-btn" type="button" data-avatar="🦁">🦁</button>
+          <button class="avatar-btn" type="button" data-avatar="🐼">🐼</button>
+          <button class="avatar-btn" type="button" data-avatar="🐬">🐬</button>
+          <button class="avatar-btn" type="button" data-avatar="🦋">🦋</button>
+          <button class="avatar-btn" type="button" data-avatar="⚡">⚡</button>
+          <button class="avatar-btn" type="button" data-avatar="🌟">🌟</button>
+        </div>
+      </div>
+      <div>
+        <strong style="display:block;font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">Métier (facultatif)</strong>
         <div class="profile-row" id="role-chips">
           <button class="role-chip" type="button" data-role="AS">AS</button>
           <button class="role-chip" type="button" data-role="IDE">IDE</button>
           <button class="role-chip" type="button" data-role="EDUC">Éduc. / AES / AMP</button>
-          <button class="role-chip" type="button" data-role="ENC">Encadrement / Autre</button>
+          <button class="role-chip" type="button" data-role="ENC">Encadrement</button>
         </div>
-      </div>
-      <div style="min-width:210px;flex:1;max-width:280px;">
-        <input class="input-glass" id="pro-name" type="text" placeholder="Prénom / initiales (facultatif)" maxlength="40" aria-label="Prénom ou initiales (facultatif)">
       </div>
     </section>
 
@@ -99,7 +122,22 @@
       <div id="quiz-list" class="stack"></div>
     </main>
 
-    <!-- ==================== TAB 3 : ÉVALUATION ==================== -->
+    <!-- ==================== TAB 3 : PODIUM LIVE ==================== -->
+    <main id="view-podium" class="view-pane">
+      <div class="glass-card" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h1 style="margin:0;font-size:21px;font-weight:800;">🏆 Podium en direct</h1>
+            <p class="card-sub" style="margin:3px 0 0;" id="podium-subtitle">Scores synchronisés en temps réel pendant la formation.</p>
+          </div>
+          <span class="pill teal" id="podium-count-pill">0 participant</span>
+        </div>
+      </div>
+      <div id="pro-podium-stage" class="glass-card" style="margin-bottom:14px;"></div>
+      <div id="pro-ranking-list" class="stack"></div>
+    </main>
+
+    <!-- ==================== TAB 4 : ÉVALUATION ==================== -->
     <main id="view-eval" class="view-pane">
       <div id="eval-form-wrap" class="stack">
         <div class="glass-card">
@@ -162,21 +200,25 @@
     </main>
   </div>
 
-  <!-- Floating Mobile Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Navigation mobile">
+  <!-- Floating Mobile Bottom Navigation (4 tabs) -->
+  <nav class="bottom-nav bottom-nav-4" aria-label="Navigation mobile">
     <button class="bottom-tab is-active" type="button" data-tab="guide">
       <span class="ico">📖</span><span>Suivi</span>
     </button>
     <button class="bottom-tab" type="button" data-tab="quiz">
       <span class="ico">🎯</span><span id="mob-quiz-label">Quiz (0/8)</span>
     </button>
+    <button class="bottom-tab" type="button" data-tab="podium">
+      <span class="ico">🏆</span><span>Podium</span>
+    </button>
     <button class="bottom-tab" type="button" data-tab="eval">
-      <span class="ico">⭐</span><span>Évaluation</span>
+      <span class="ico">⭐</span><span>Éval</span>
     </button>
   </nav>
 
   <div class="toast glass-surface" id="toast" role="status" aria-live="polite"></div>
 
+  <script type="module" src="firebase-live.js"></script>
   <script src="pro.js"></script>
 </body>
 </html>

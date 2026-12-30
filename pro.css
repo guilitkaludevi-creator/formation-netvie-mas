@@ -264,16 +264,69 @@ a { color: inherit; text-decoration: none; }
 
 /* Floating Mobile Bottom Tab Bar */
 .bottom-nav {
-  position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+  position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
   z-index: 50;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-  padding: 6px; border-radius: var(--r-pill);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  padding: 5px; border-radius: var(--r-pill);
   background: var(--glass-nav);
   backdrop-filter: blur(26px) saturate(190%);
   -webkit-backdrop-filter: blur(26px) saturate(190%);
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--shadow), inset 0 1px 0 var(--caustic-top);
 }
+.live-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 800;
+  background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber-text);
+  white-space: nowrap;
+}
+.live-pill.is-online { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald-text); }
+.avatar-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.avatar-btn {
+  width: 38px; height: 38px; border-radius: 12px;
+  border: 1px solid var(--glass-border); background: var(--glass-subtle);
+  font-size: 19px; display: grid; place-items: center;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast), background var(--dur-fast);
+}
+.avatar-btn:hover { transform: translateY(-1px); background: var(--glass-card-hover); }
+.avatar-btn.is-active {
+  border-color: var(--fuchsia); background: var(--violet-bg);
+  transform: scale(1.08); box-shadow: 0 0 12px rgba(217,70,239,0.34);
+}
+/* Podium Liquid Glass */
+.podium-grid {
+  display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px;
+  align-items: end; padding: 12px 4px 4px;
+}
+.podium-slot {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 6px; min-width: 0;
+  animation: podRise 520ms var(--ease-spring) both;
+}
+@keyframes podRise { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.podium-avatar { font-size: 30px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); }
+.podium-name { font-size: 13px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium-meta { font-size: 11px; color: var(--text-muted); }
+.podium-block {
+  width: 100%; border-radius: 16px 16px 10px 10px;
+  padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 20px rgba(0,0,0,0.22);
+}
+.podium-block.p1 { min-height: 112px; background: linear-gradient(160deg, rgba(251,191,36,0.40), rgba(217,70,239,0.28)); border-color: rgba(253,224,71,0.68); }
+.podium-block.p2 { min-height: 86px; background: linear-gradient(160deg, rgba(148,163,184,0.36), rgba(56,189,248,0.22)); border-color: rgba(226,232,240,0.52); }
+.podium-block.p3 { min-height: 70px; background: linear-gradient(160deg, rgba(217,119,6,0.36), rgba(244,63,94,0.20)); border-color: rgba(251,191,36,0.45); }
+.podium-rank { font-size: 20px; line-height: 1; }
+.podium-score { font-size: 16px; font-weight: 800; }
+.rank-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--glass-border); background: var(--glass-card);
+}
+.rank-row.is-me { border-color: var(--teal-border); background: var(--teal-bg); box-shadow: 0 0 0 1px var(--teal-border); }
+.rank-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rank-num { width: 26px; text-align: center; font-size: 13px; font-weight: 800; color: var(--text-accent); flex-shrink: 0; }
 .bottom-tab {
   min-height: 48px; border-radius: var(--r-pill);
   border: 1px solid transparent; background: transparent;

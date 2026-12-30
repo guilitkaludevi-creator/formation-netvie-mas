@@ -1308,6 +1308,42 @@ body.presentation-mode .pres-float-nav { display: inline-flex; }
   height: 240px;
 }
 
+/* Live Trainer Podium & Quiz Stats */
+.podium-grid {
+  display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 14px;
+  align-items: end; max-width: 680px; margin: 0 auto; padding: 8px 4px 2px;
+}
+.podium-slot {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  animation: podRise 520ms var(--ease-spring) both;
+}
+@keyframes podRise { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.podium-avatar { font-size: 38px; line-height: 1; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.38)); }
+.podium-name { font-size: 14.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium-meta { font-size: 11.5px; color: var(--text-muted); }
+.podium-block {
+  width: 100%; border-radius: 18px 18px 10px 10px; padding: 12px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 24px rgba(0,0,0,0.28);
+}
+.podium-block.p1 { min-height: 126px; background: linear-gradient(160deg, rgba(251,191,36,0.42), rgba(217,70,239,0.28)); border-color: rgba(253,224,71,0.72); }
+.podium-block.p2 { min-height: 94px; background: linear-gradient(160deg, rgba(148,163,184,0.36), rgba(56,189,248,0.24)); border-color: rgba(226,232,240,0.52); }
+.podium-block.p3 { min-height: 76px; background: linear-gradient(160deg, rgba(217,119,6,0.36), rgba(244,63,94,0.22)); border-color: rgba(251,191,36,0.48); }
+.podium-rank { font-size: 24px; line-height: 1; }
+.podium-score { font-size: 18px; font-weight: 800; }
+.rank-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 11px; border-radius: var(--r-sm);
+  border: 1px solid var(--glass-border); background: var(--glass-subtle);
+}
+.qbar-row { display: flex; flex-direction: column; gap: 4px; }
+.qbar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.qbar-track { height: 8px; border-radius: var(--r-pill); background: var(--glass-subtle); border: 1px solid var(--glass-border); overflow: hidden; }
+.qbar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--teal)); transition: width 480ms var(--ease-glass); }
+.qbar-fill.good { background: linear-gradient(90deg, #059669, #34d399); }
+.qbar-fill.warn { background: linear-gradient(90deg, #d97706, #f43f5e); }
+
 /* ==========================================================================
    Responsive Tuning (Laptops 1280-1380, Split-screen 820-1199, Mobile <=819)
    ========================================================================== */

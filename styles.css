@@ -1286,6 +1286,23 @@ body.presentation-mode .pres-float-nav { display: inline-flex; }
 }
 .toast.is-visible { opacity: 1; transform: translateY(0); }
 
+/* QR Modal Frame */
+.qr-frame {
+  padding: 14px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 2px solid rgba(255,255,255,0.85);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.qr-svg {
+  display: block;
+  width: 240px;
+  height: 240px;
+}
+
 /* ==========================================================================
    Responsive Tuning (1280×720 laptops & smaller widths)
    ========================================================================== */

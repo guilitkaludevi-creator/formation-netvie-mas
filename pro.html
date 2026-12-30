@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Espace Participant — Formation NetVie (MAS Paul de Magallon)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239d24ab'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='26' font-weight='800' fill='white'%3ENV%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pro.css">
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <div class="app">
+    <!-- Sticky Liquid Glass Header -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">NV</div>
+        <div class="brand-text">
+          <strong>Formation NetVie</strong>
+          <span>Espace Participant • Sans connexion</span>
+        </div>
+      </div>
+
+      <nav class="desktop-tabs" aria-label="Navigation principale">
+        <button class="nav-tab is-active" type="button" data-tab="guide">📖 Suivi</button>
+        <button class="nav-tab" type="button" data-tab="quiz">🎯 Quiz <span id="desk-quiz-badge" class="pill" style="padding:1px 7px;font-size:10.5px;">0/8</span></button>
+        <button class="nav-tab" type="button" data-tab="eval">⭐ Évaluation</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="btn btn-sm btn-teal" href="https://fondation-sjd.netsoins.com/" target="_blank" rel="noopener" title="Ouvrir NetVie">NetVie ↗</a>
+        <button class="btn btn-icon" id="btn-theme" type="button" title="Changer le thème" aria-label="Changer le thème">
+          <span id="theme-ico">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optional Lightweight Profile Bar (No Login) -->
+    <section class="glass-card profile-card" aria-label="Votre profil (optionnel, local)">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <strong style="font-size:13.5px;">Votre métier (optionnel)</strong>
+          <span class="pill emerald">Aucun compte requis</span>
+        </div>
+        <div class="profile-row" id="role-chips">
+          <button class="role-chip" type="button" data-role="AS">AS</button>
+          <button class="role-chip" type="button" data-role="IDE">IDE</button>
+          <button class="role-chip" type="button" data-role="EDUC">Éduc. / AES / AMP</button>
+          <button class="role-chip" type="button" data-role="ENC">Encadrement / Autre</button>
+        </div>
+      </div>
+      <div style="min-width:210px;flex:1;max-width:280px;">
+        <input class="input-glass" id="pro-name" type="text" placeholder="Prénom / initiales (facultatif)" maxlength="40" aria-label="Prénom ou initiales (facultatif)">
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1 : SUIVI ==================== -->
+    <main id="view-guide" class="view-pane is-active">
+      <div class="progress-summary">
+        <span id="guide-progress-label">0 / 7 modules vus</span>
+        <span id="guide-quiz-summary">Quiz : 0 / 8</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="guide-progress-fill"></div></div>
+
+      <div class="module-strip" id="module-strip" role="tablist" aria-label="Modules de la formation"></div>
+      <div id="module-container" class="stack"></div>
+
+      <div class="mod-footer">
+        <button class="btn" type="button" id="btn-mod-prev">← Précédent</button>
+        <button class="btn btn-emerald" type="button" id="btn-mod-done">✓ Marquer comme vu</button>
+        <button class="btn btn-primary" type="button" id="btn-mod-next">Suivant →</button>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2 : QUIZ ==================== -->
+    <main id="view-quiz" class="view-pane">
+      <div class="glass-card" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div>
+            <h1 style="margin:0;font-size:21px;font-weight:800;">🎯 Quiz pratique NetVie</h1>
+            <p class="card-sub" style="margin:3px 0 0;">8 scénarios concrets de la MAS pour valider vos réflexes avant le jour J.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="pill accent" id="quiz-score-pill" style="font-size:13px;padding:6px 12px;">Score : 0 / 8</span>
+            <button class="btn btn-sm" type="button" id="btn-quiz-reset">Recommencer</button>
+          </div>
+        </div>
+        <div class="progress-bar" style="margin-bottom:0;"><div class="progress-fill" id="quiz-progress-fill"></div></div>
+      </div>
+
+      <div id="quiz-result-banner" class="glass-card" style="display:none;margin-bottom:14px;border-color:var(--emerald-border);"></div>
+      <div id="quiz-list" class="stack"></div>
+    </main>
+
+    <!-- ==================== TAB 3 : ÉVALUATION ==================== -->
+    <main id="view-eval" class="view-pane">
+      <div id="eval-form-wrap" class="stack">
+        <div class="glass-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <h1 style="margin:0;font-size:21px;font-weight:800;">⭐ Évaluation de fin de formation</h1>
+            <span class="pill teal">Anonyme & rapide</span>
+          </div>
+          <p class="card-sub" style="margin:0;">Votre avis nous aide à améliorer l'accompagnement avant le lancement définitif de NetVie à la MAS.</p>
+        </div>
+
+        <div class="glass-card">
+          <h2 class="card-title">1. Note globale de la session</h2>
+          <div class="stars-row" id="eval-stars" role="group" aria-label="Note globale sur 5 étoiles">
+            <button class="star-btn" type="button" data-star="1" aria-label="1 étoile">★</button>
+            <button class="star-btn" type="button" data-star="2" aria-label="2 étoiles">★</button>
+            <button class="star-btn" type="button" data-star="3" aria-label="3 étoiles">★</button>
+            <button class="star-btn" type="button" data-star="4" aria-label="4 étoiles">★</button>
+            <button class="star-btn" type="button" data-star="5" aria-label="5 étoiles">★</button>
+          </div>
+          <p id="eval-star-label" style="margin:8px 0 0;font-size:13px;color:var(--text-muted);">Touchez une étoile pour noter la session.</p>
+        </div>
+
+        <div class="glass-card">
+          <h2 class="card-title">2. Critères rapides (1 = pas du tout, 5 = tout à fait)</h2>
+          <div id="eval-criteria"></div>
+        </div>
+
+        <div class="glass-card">
+          <h2 class="card-title">3. Mon accès NetVie avant de quitter la salle</h2>
+          <div class="grid-2-desk">
+            <button class="check-btn" type="button" data-access="ok">
+              <span class="chk-sq" aria-hidden="true"></span>
+              <span><strong>✅ Tout fonctionne</strong> — mon accès & favori Chrome sont OK.</span>
+            </button>
+            <button class="check-btn" type="button" data-access="help">
+              <span class="chk-sq" aria-hidden="true"></span>
+              <span><strong>⚠️ Besoin d'aide</strong> — à débloquer avec l'alternant SI / pôle SI.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card stack">
+          <div>
+            <label for="eval-unit" style="display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;">Unité (facultatif)</label>
+            <input class="input-glass" id="eval-unit" type="text" placeholder="Ex. M1A, M2B, UNITE 1, AJ…" maxlength="30">
+          </div>
+          <div>
+            <label for="eval-liked" style="display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;">Ce que j'ai le plus apprécié</label>
+            <textarea class="textarea-glass" id="eval-liked" placeholder="Ex. les exemples concrets, la démo directe sur Orisha…"></textarea>
+          </div>
+          <div>
+            <label for="eval-needs" style="display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;">Questions ou besoins complémentaires</label>
+            <textarea class="textarea-glass" id="eval-needs" placeholder="Un point à revoir en équipe ou un accès à vérifier ?"></textarea>
+          </div>
+          <button class="btn btn-primary" type="button" id="btn-eval-submit" style="width:100%;">Valider mon évaluation</button>
+        </div>
+      </div>
+
+      <div id="eval-summary-wrap" class="glass-card stack" style="display:none;border-color:var(--emerald-border);"></div>
+    </main>
+  </div>
+
+  <!-- Floating Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navigation mobile">
+    <button class="bottom-tab is-active" type="button" data-tab="guide">
+      <span class="ico">📖</span><span>Suivi</span>
+    </button>
+    <button class="bottom-tab" type="button" data-tab="quiz">
+      <span class="ico">🎯</span><span id="mob-quiz-label">Quiz (0/8)</span>
+    </button>
+    <button class="bottom-tab" type="button" data-tab="eval">
+      <span class="ico">⭐</span><span>Évaluation</span>
+    </button>
+  </nav>
+
+  <div class="toast glass-surface" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="pro.js"></script>
+</body>
+</html>

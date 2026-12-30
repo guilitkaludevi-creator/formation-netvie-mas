@@ -548,16 +548,31 @@
   document.getElementById('ov-close').addEventListener('click', closeOverview);
   overviewModal.addEventListener('click', (e) => { if (e.target === overviewModal) closeOverview(); });
 
+  /* QR Modal for Participants (pro.html) */
+  const qrModal = document.getElementById('qr-modal');
+  function openQrModal() { if (qrModal) qrModal.classList.add('is-open'); }
+  function closeQrModal() { if (qrModal) qrModal.classList.remove('is-open'); }
+  document.getElementById('btn-qr')?.addEventListener('click', openQrModal);
+  document.getElementById('btn-qr-cover')?.addEventListener('click', openQrModal);
+  document.getElementById('qr-close')?.addEventListener('click', closeQrModal);
+  qrModal?.addEventListener('click', (e) => { if (e.target === qrModal) closeQrModal(); });
+  document.getElementById('btn-copy-pro-url')?.addEventListener('click', () => {
+    const url = document.getElementById('pro-app-url').textContent.trim();
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => showToast('Lien participant copié !')).catch(() => fallbackCopy(url));
+    else fallbackCopy(url);
+  });
+
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', (e) => {
     const tag = e.target.tagName;
     if (tag === 'TEXTAREA' || tag === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
     if (e.key === 'Escape') {
+      if (qrModal?.classList.contains('is-open')) return closeQrModal();
       if (overviewModal.classList.contains('is-open')) return closeOverview();
       if (document.body.classList.contains('presentation-mode')) setPresentationMode(false);
       return;
     }
-    if (overviewModal.classList.contains('is-open')) return;
+    if (overviewModal.classList.contains('is-open') || qrModal?.classList.contains('is-open')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goToSlide(current + 1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goToSlide(current - 1); }
     else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }

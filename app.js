@@ -9,6 +9,7 @@
   const STORAGE_NOTES = 'netvie_formation_notes_v1';
   const STORAGE_THEME = 'netvie_formation_theme_v1';
   const STORAGE_CHECKS = 'netvie_formation_checks_v1';
+  const STORAGE_DOCK = 'netvie_formation_dock_collapsed_v1';
 
   /* Exact oral script & blue-italic action markers from Formation net vie interne.docx */
   const SLIDE_SCRIPTS = [
@@ -233,8 +234,39 @@
 
     const lines = SLIDE_SCRIPTS[current] || ['Aucun script associé à cette diapositive.'];
     scriptView.innerHTML = lines.map((p) => `<p>${p}</p>`).join('');
+
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const presPrev = document.getElementById('pres-prev');
+    const presNext = document.getElementById('pres-next');
+    if (btnPrev) btnPrev.disabled = current === 0;
+    if (btnNext) btnNext.disabled = current === totalSlides - 1;
+    if (presPrev) presPrev.disabled = current === 0;
+    if (presNext) presNext.disabled = current === totalSlides - 1;
+
     renderOverviewHighlight();
   }
+
+  /* Touch swipe navigation on slide stage */
+  (() => {
+    const vp = document.getElementById('slides-viewport');
+    let sx = 0, sy = 0, tracking = false;
+    vp.addEventListener('touchstart', (e) => {
+      if (e.target.closest('input, textarea, button, a')) { tracking = false; return; }
+      const t = e.touches[0];
+      sx = t.clientX; sy = t.clientY; tracking = true;
+    }, { passive: true });
+    vp.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goToSlide(current + 1);
+        else goToSlide(current - 1);
+      }
+    }, { passive: true });
+  })();
 
   document.getElementById('btn-prev').addEventListener('click', () => goToSlide(current - 1));
   document.getElementById('btn-next').addEventListener('click', () => goToSlide(current + 1));
@@ -288,10 +320,15 @@
     });
   });
 
-  function toggleDock() {
-    const collapsed = dock.classList.toggle('is-collapsed');
+  function applyDockCollapsed(collapsed) {
+    dock.classList.toggle('is-collapsed', collapsed);
     dockToggleLabel.textContent = collapsed ? 'Ouvrir' : 'Réduire';
+    saveJSON(STORAGE_DOCK, Boolean(collapsed));
   }
+  function toggleDock() {
+    applyDockCollapsed(!dock.classList.contains('is-collapsed'));
+  }
+  applyDockCollapsed(loadJSON(STORAGE_DOCK, false));
   document.getElementById('btn-toggle-dock').addEventListener('click', toggleDock);
 
   document.getElementById('btn-clear-note').addEventListener('click', () => {
@@ -354,7 +391,7 @@
   /* Presentation Mode & Auto-hiding Chrome */
   function setPresentationMode(active) {
     document.body.classList.toggle('presentation-mode', active);
-    presentLabel.textContent = active ? 'Mode formateur' : 'Mode présentation';
+    presentLabel.textContent = active ? 'Formateur' : 'Présenter';
     if (active) {
       notesTextarea.blur();
       resetChromeIdle();
@@ -410,23 +447,24 @@
 <title>Console Formateur — Formation NetVie (Privé)</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;background:radial-gradient(circle at 10% 10%,#2b1046,#0d0716 55%,#081922);color:#f8f5fc;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.18);backdrop-filter:blur(22px)}
+  body{margin:0;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;background:radial-gradient(circle at 10% 10%,#2b1046,#0d0716 55%,#081922);color:#f8f5fc;min-height:100vh;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding:10px 16px;background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.18);backdrop-filter:blur(22px)}
   .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.42);color:#fde68a}
-  .btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+  .btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
   .btn:hover{background:rgba(255,255,255,.18)}
   .btn-p{background:linear-gradient(135deg,#a824b8,#d946ef);border-color:rgba(245,208,254,.5)}
-  .timer{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:#5eead4}
-  main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr .9fr;gap:14px;padding:14px 18px}
+  .timer{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:#5eead4;white-space:nowrap}
+  main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr .9fr;gap:14px;padding:14px 16px;overflow-y:auto}
   .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;min-height:0;backdrop-filter:blur(20px)}
   h2{margin:0 0 6px;font-size:18px;letter-spacing:-.02em}
   h3{margin:0 0 8px;font-size:13px;color:#f0abfc;text-transform:uppercase;letter-spacing:.04em}
   .script{flex:1;overflow-y:auto;font-size:14px;line-height:1.58;color:rgba(236,229,248,.9)}
   .script p{margin:0 0 9px}
   .script .script-action{color:#7dd3fc;font-style:italic;font-weight:600}
-  textarea{flex:1;width:100%;resize:none;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;padding:12px;font-size:14px;line-height:1.52;outline:none}
+  textarea{flex:1;min-height:140px;width:100%;resize:none;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;padding:12px;font-size:14px;line-height:1.52;outline:none}
   textarea:focus{border-color:#e879f9}
   .next-box{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(20,184,166,.12);border:1px solid rgba(45,212,191,.35);font-size:12.5px}
+  @media(max-width:820px){body{height:auto;overflow-y:auto}main{grid-template-columns:1fr;overflow:visible}.script{max-height:42vh}}
 </style>
 </head>
 <body>

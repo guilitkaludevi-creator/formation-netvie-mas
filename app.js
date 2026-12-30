@@ -10,6 +10,7 @@
   const STORAGE_THEME = 'netvie_formation_theme_v1';
   const STORAGE_CHECKS = 'netvie_formation_checks_v1';
   const STORAGE_DOCK = 'netvie_formation_dock_collapsed_v1';
+  const STORAGE_SLIDES = 'netvie_formation_slides_html_v1';
 
   /* Exact oral script & blue-italic action markers from Formation net vie interne.docx */
   const SLIDE_SCRIPTS = [
@@ -124,8 +125,38 @@
   };
 
   /* DOM refs */
-  const slides = Array.from(document.querySelectorAll('.slide'));
-  const totalSlides = slides.length;
+  const viewport = document.getElementById('slides-viewport');
+  const getSlides = () => Array.from(viewport.querySelectorAll('.slide'));
+
+  /* Tag original slides and capture pristine snapshots BEFORE any restore */
+  Array.from(viewport.querySelectorAll('.slide')).forEach((s, i) => {
+    if (!s.dataset.origIndex) s.dataset.origIndex = String(i);
+  });
+  const ORIGINAL_SLIDES_HTML = Array.from(viewport.querySelectorAll('.slide')).map((s) => {
+    const clone = s.cloneNode(true);
+    clone.classList.remove('is-active', 'is-prev');
+    return clone.outerHTML;
+  });
+
+  /* Restore user-edited slides from localStorage (if any) */
+  try {
+    const savedSlidesRaw = localStorage.getItem(STORAGE_SLIDES);
+    if (savedSlidesRaw) {
+      const parsed = JSON.parse(savedSlidesRaw);
+      if (parsed && Array.isArray(parsed.slides) && parsed.slides.length > 0) {
+        viewport.innerHTML = parsed.slides.join('\n');
+        viewport.querySelectorAll('[contenteditable]').forEach((el) => {
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('spellcheck');
+        });
+        getSlides().forEach((s, i) => {
+          s.classList.toggle('is-active', i === 0);
+          s.classList.remove('is-prev');
+        });
+      }
+    }
+  } catch { /* ignore corrupted storage */ }
+
   const slideCounter = document.getElementById('slide-counter');
   const presCounter = document.getElementById('pres-counter');
   const progressFill = document.getElementById('progress-fill');
@@ -142,12 +173,17 @@
   const presentLabel = document.getElementById('present-label');
   const btnTheme = document.getElementById('btn-theme');
   const themeLabel = document.getElementById('theme-label');
+  const btnEditMode = document.getElementById('btn-edit-mode');
+  const editSaveStatus = document.getElementById('edit-save-status');
   const toastEl = document.getElementById('toast');
 
   let current = 0;
+  let isEditMode = false;
+  let lastEditableTarget = null;
   let notes = loadJSON(STORAGE_NOTES, {});
   let checks = loadJSON(STORAGE_CHECKS, {});
   let saveTimer = null;
+  let slidesSaveTimer = null;
   let toastTimer = null;
   let idleTimer = null;
   let presenterWin = null;
@@ -202,26 +238,32 @@
 
   /* Navigation */
   function goToSlide(index, fromSync = false) {
-    const next = Math.max(0, Math.min(totalSlides - 1, index));
-    if (next === current && slides[current].classList.contains('is-active')) {
+    const list = getSlides();
+    if (!list.length) return;
+    const next = Math.max(0, Math.min(list.length - 1, index));
+    if (next === current && list[current] && list[current].classList.contains('is-active')) {
       updateMetaAndDock();
       return;
     }
     current = next;
-    slides.forEach((s, i) => {
+    list.forEach((s, i) => {
       s.classList.toggle('is-active', i === current);
       s.classList.toggle('is-prev', i < current);
     });
-    if (slides[current]) slides[current].scrollTop = 0;
+    if (list[current]) list[current].scrollTop = 0;
     updateMetaAndDock();
     if (!fromSync) syncPresenterWin();
   }
 
   function updateMetaAndDock() {
-    const label = `${current + 1} / ${totalSlides}`;
+    const list = getSlides();
+    const total = list.length;
+    if (current >= total) current = Math.max(0, total - 1);
+    const activeSlide = list[current];
+    const label = `${current + 1} / ${total}`;
     slideCounter.textContent = label;
     presCounter.textContent = label;
-    progressFill.style.width = `${((current + 1) / totalSlides) * 100}%`;
+    progressFill.style.width = `${total ? ((current + 1) / total) * 100 : 0}%`;
 
     const slideNote = (notes[current] || '').trim();
     notesTextarea.value = notes[current] || '';
@@ -232,7 +274,10 @@
     const totalNotes = Object.values(notes).filter((v) => String(v || '').trim().length > 0).length;
     notesCountLabel.textContent = `${totalNotes} note${totalNotes > 1 ? 's' : ''}`;
 
-    const lines = SLIDE_SCRIPTS[current] || ['Aucun script associé à cette diapositive.'];
+    const origIdx = activeSlide && activeSlide.dataset.origIndex !== undefined ? Number(activeSlide.dataset.origIndex) : -1;
+    const lines = (origIdx >= 0 && SLIDE_SCRIPTS[origIdx])
+      ? SLIDE_SCRIPTS[origIdx]
+      : ['Slide personnalisée ajoutée dans le mode édition. Utilisez l’onglet « Mes commentaires » pour vos notes.'];
     scriptView.innerHTML = lines.map((p) => `<p>${p}</p>`).join('');
 
     const btnPrev = document.getElementById('btn-prev');
@@ -240,23 +285,27 @@
     const presPrev = document.getElementById('pres-prev');
     const presNext = document.getElementById('pres-next');
     if (btnPrev) btnPrev.disabled = current === 0;
-    if (btnNext) btnNext.disabled = current === totalSlides - 1;
+    if (btnNext) btnNext.disabled = current >= total - 1;
     if (presPrev) presPrev.disabled = current === 0;
-    if (presNext) presNext.disabled = current === totalSlides - 1;
+    if (presNext) presNext.disabled = current >= total - 1;
+
+    const btnDelSlide = document.getElementById('ed-del-slide');
+    if (btnDelSlide) btnDelSlide.disabled = total <= 1;
+    const btnResetSlide = document.getElementById('ed-reset-slide');
+    if (btnResetSlide) btnResetSlide.disabled = !(origIdx >= 0 && ORIGINAL_SLIDES_HTML[origIdx]);
 
     renderOverviewHighlight();
   }
 
   /* Touch swipe navigation on slide stage */
   (() => {
-    const vp = document.getElementById('slides-viewport');
     let sx = 0, sy = 0, tracking = false;
-    vp.addEventListener('touchstart', (e) => {
-      if (e.target.closest('input, textarea, button, a')) { tracking = false; return; }
+    viewport.addEventListener('touchstart', (e) => {
+      if (isEditMode || e.target.closest('input, textarea, button, a, [contenteditable="true"]')) { tracking = false; return; }
       const t = e.touches[0];
       sx = t.clientX; sy = t.clientY; tracking = true;
     }, { passive: true });
-    vp.addEventListener('touchend', (e) => {
+    viewport.addEventListener('touchend', (e) => {
       if (!tracking) return;
       tracking = false;
       const t = e.changedTouches[0];
@@ -272,14 +321,11 @@
   document.getElementById('btn-next').addEventListener('click', () => goToSlide(current + 1));
   document.getElementById('pres-prev').addEventListener('click', () => goToSlide(current - 1));
   document.getElementById('pres-next').addEventListener('click', () => goToSlide(current + 1));
-  document.querySelectorAll('[data-goto]').forEach((btn) => {
-    btn.addEventListener('click', () => goToSlide(Number(btn.dataset.goto)));
-  });
 
   progressTrack.addEventListener('click', (e) => {
     const r = progressTrack.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    goToSlide(Math.round(ratio * (totalSlides - 1)));
+    goToSlide(Math.round(ratio * Math.max(0, getSlides().length - 1)));
   });
 
   /* Private Comments Dock */
@@ -390,6 +436,7 @@
 
   /* Presentation Mode & Auto-hiding Chrome */
   function setPresentationMode(active) {
+    if (active && isEditMode) setEditMode(false);
     document.body.classList.toggle('presentation-mode', active);
     presentLabel.textContent = active ? 'Formateur' : 'Présenter';
     if (active) {
@@ -434,7 +481,7 @@
       showToast('Autorisez les pop-ups pour ouvrir la console formateur.');
       return;
     }
-    const slidesMeta = slides.map((s, i) => ({
+    const slidesMeta = getSlides().map((s, i) => ({
       index: i,
       title: s.dataset.title || `Slide ${i + 1}`,
       module: s.dataset.module || '',
@@ -563,7 +610,8 @@
   const overviewModal = document.getElementById('overview-modal');
   const overviewGrid = document.getElementById('overview-grid');
   function openOverview() {
-    overviewGrid.innerHTML = slides.map((s, i) => {
+    const list = getSlides();
+    overviewGrid.innerHTML = list.map((s, i) => {
       const hasNote = Boolean((notes[i] || '').trim());
       return `<button class="overview-tile ${i === current ? 'is-current' : ''}" type="button" data-ov="${i}">
         ${hasNote ? '<span class="overview-note-badge" title="Contient un commentaire privé"></span>' : ''}
@@ -575,6 +623,8 @@
     overviewGrid.querySelectorAll('[data-ov]').forEach((b) => {
       b.addEventListener('click', () => { goToSlide(Number(b.dataset.ov)); closeOverview(); });
     });
+    const ovTitle = overviewModal.querySelector('.modal-bar strong');
+    if (ovTitle) ovTitle.textContent = `Plan de la présentation (${list.length} diapositives)`;
     overviewModal.classList.add('is-open');
   }
   function closeOverview() { overviewModal.classList.remove('is-open'); }
@@ -591,8 +641,6 @@
   function openQrModal() { if (qrModal) qrModal.classList.add('is-open'); }
   function closeQrModal() { if (qrModal) qrModal.classList.remove('is-open'); }
   document.getElementById('btn-qr')?.addEventListener('click', openQrModal);
-  document.getElementById('btn-qr-cover')?.addEventListener('click', openQrModal);
-  document.getElementById('btn-qr-slide16')?.addEventListener('click', openQrModal);
   document.getElementById('qr-close')?.addEventListener('click', closeQrModal);
   qrModal?.addEventListener('click', (e) => { if (e.target === qrModal) closeQrModal(); });
   document.getElementById('btn-copy-pro-url')?.addEventListener('click', () => {
@@ -627,7 +675,6 @@
   function openPodiumModal() { if (podiumModal) { podiumModal.classList.add('is-open'); renderTrainerPodium(); renderTrainerEvals(); } }
   function closePodiumModal() { if (podiumModal) podiumModal.classList.remove('is-open'); }
   document.getElementById('btn-podium')?.addEventListener('click', openPodiumModal);
-  document.getElementById('btn-podium-slide16')?.addEventListener('click', openPodiumModal);
   document.getElementById('pod-close')?.addEventListener('click', closePodiumModal);
   document.getElementById('pod-open-qr')?.addEventListener('click', () => { closePodiumModal(); openQrModal(); });
   podiumModal?.addEventListener('click', (e) => { if (e.target === podiumModal) closePodiumModal(); });
@@ -782,11 +829,15 @@
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', (e) => {
     const tag = e.target.tagName;
-    if (tag === 'TEXTAREA' || tag === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || e.target.isContentEditable) {
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
     if (e.key === 'Escape') {
       if (podiumModal?.classList.contains('is-open')) return closePodiumModal();
       if (qrModal?.classList.contains('is-open')) return closeQrModal();
       if (overviewModal.classList.contains('is-open')) return closeOverview();
+      if (isEditMode) return setEditMode(false);
       if (document.body.classList.contains('presentation-mode')) setPresentationMode(false);
       return;
     }
@@ -794,84 +845,37 @@
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goToSlide(current + 1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goToSlide(current - 1); }
     else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
-    else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+    else if (e.key === 'End') { e.preventDefault(); goToSlide(Math.max(0, getSlides().length - 1)); }
     else if (e.key.toLowerCase() === 'p') { e.preventDefault(); setPresentationMode(!document.body.classList.contains('presentation-mode')); }
+    else if (e.key.toLowerCase() === 'e') { if (!document.body.classList.contains('presentation-mode')) { e.preventDefault(); setEditMode(!isEditMode); } }
     else if (e.key.toLowerCase() === 'f') { e.preventDefault(); toggleFullscreen(); }
     else if (e.key.toLowerCase() === 'n') { if (!document.body.classList.contains('presentation-mode')) toggleDock(); }
     else if (e.key.toLowerCase() === 'o' || e.key.toLowerCase() === 'g') { openOverview(); }
   });
 
-  /* Slide 3 — Role Matrix Filter */
-  document.querySelectorAll('#role-filter-tabs .seg-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const role = tab.dataset.role;
-      document.querySelectorAll('#role-filter-tabs .seg-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-      document.querySelectorAll('#roadmap-grid .roadmap-item').forEach((item) => {
-        if (role === 'all') item.classList.remove('is-dim', 'is-highlight');
-        else {
-          const match = (item.dataset.roles || '').split(' ').includes(role);
-          item.classList.toggle('is-dim', !match);
-          item.classList.toggle('is-highlight', match);
-        }
-      });
-    });
-  });
-
-  /* Slide 4 — Copy URL */
-  document.getElementById('btn-copy-url').addEventListener('click', () => {
-    const url = document.getElementById('netvie-url').textContent.trim();
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => showToast('URL copiée !')).catch(() => fallbackCopy(url));
-    else fallbackCopy(url);
-  });
   function fallbackCopy(text) {
     const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); showToast('URL copiée !');
   }
 
-  /* Slide 5 — Schematic Wireframe Hotspots */
+  /* Slide 5 — Schematic Wireframe Hotspots helper */
   function selectHotspot(pinId) {
     const info = HOTSPOTS[pinId];
     if (!info) return;
-    document.querySelectorAll('[data-pin]').forEach((el) => el.classList.toggle('is-active', el.dataset.pin === String(pinId)));
-    document.getElementById('hs-detail-badge').textContent = info.badge;
-    document.getElementById('hs-detail-title').textContent = info.title;
-    document.getElementById('hs-detail-desc').textContent = info.desc;
+    viewport.querySelectorAll('[data-pin]').forEach((el) => el.classList.toggle('is-active', el.dataset.pin === String(pinId)));
+    const badgeEl = document.getElementById('hs-detail-badge');
+    const titleEl = document.getElementById('hs-detail-title');
+    const descEl = document.getElementById('hs-detail-desc');
+    if (badgeEl) badgeEl.textContent = info.badge;
+    if (titleEl) titleEl.textContent = info.title;
+    if (descEl) descEl.textContent = info.desc;
   }
-  document.querySelectorAll('[data-pin]').forEach((el) => el.addEventListener('click', () => selectHotspot(el.dataset.pin)));
 
-  /* Slide 6 — Interactive Unit Filter Preview */
-  document.querySelectorAll('#unit-filter-pills .unit-chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const unit = chip.dataset.unit;
-      document.querySelectorAll('#unit-filter-pills .unit-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
-      document.getElementById('active-unit-badge').textContent = `Filtre actif : ${unit}`;
-      document.getElementById('fp-residents').innerHTML = `Présents, absents, hospitalisés (<strong>${unit}</strong>).`;
-      document.getElementById('fp-trans').innerHTML = `Par unité <strong>${unit}</strong>, métier ou non lues.`;
-      document.getElementById('fp-alerts').innerHTML = `Tâches & retards du secteur <strong>${unit}</strong>.`;
-      document.getElementById('fp-agenda').innerHTML = `RDV, séances & activités (<strong>${unit}</strong>).`;
-    });
-  });
-
-  /* Slide 7 — Bad vs Good Comparator */
-  const goodBox = document.getElementById('good-example-box');
-  document.getElementById('btn-reveal-good').addEventListener('click', () => goodBox.classList.toggle('is-hidden-state'));
-
-  /* Slide 8 — Narrative vs Ciblée (DAR) */
-  const viewNarr = document.getElementById('dar-view-narrative');
-  const viewCib = document.getElementById('dar-view-ciblee');
-  document.querySelectorAll('#dar-toggle-tabs .seg-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const mode = tab.dataset.dar;
-      document.querySelectorAll('#dar-toggle-tabs .seg-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-      viewNarr.style.display = mode === 'narrative' ? 'grid' : 'none';
-      viewCib.style.display = mode === 'ciblee' ? 'grid' : 'none';
-    });
-  });
-
-  /* Slide 10 — Interactive -2h / +8h Timeline Simulator */
-  const slider = document.getElementById('timeline-slider');
-  const simTimePill = document.getElementById('sim-time-pill');
-  const simStatusPill = document.getElementById('sim-status-pill');
+  /* Slide 10 — Interactive -2h / +8h Timeline Simulator helper */
   function updateTimelineSim() {
+    const slider = document.getElementById('timeline-slider');
+    const simTimePill = document.getElementById('sim-time-pill');
+    const simStatusPill = document.getElementById('sim-status-pill');
+    if (!slider || !simTimePill || !simStatusPill) return;
     const offset = parseFloat(slider.value);
     const totalMin = Math.round((9 + offset) * 60);
     const hh = String(Math.floor(totalMin / 60)).padStart(2, '0');
@@ -882,52 +886,449 @@
     else if (offset <= 8) { simStatusPill.classList.add('emerald'); simStatusPill.textContent = '✅ Fenêtre de signature ouverte (07h00 – 17h00)'; }
     else { simStatusPill.classList.add('danger'); simStatusPill.textContent = '⚠️ Délai dépassé : en retard / non validable normalement'; }
   }
-  slider.addEventListener('input', updateTimelineSim);
-  updateTimelineSim();
 
-  /* Slide 13 — Role Switcher */
-  const s13Educ = document.getElementById('s13-panel-educ');
-  const s13Mouv = document.getElementById('s13-panel-mouv');
-  document.querySelectorAll('#s13-role-tabs .seg-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const m = tab.dataset.s13;
-      document.querySelectorAll('#s13-role-tabs .seg-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-      s13Educ.style.display = m === 'educ' ? 'grid' : 'none';
-      s13Mouv.style.display = m === 'mouv' ? 'grid' : 'none';
-    });
-  });
-
-  /* Slide 16 — Checklist + Progress Ring */
-  const ringEl = document.getElementById('checklist-ring');
-  const checkCountEl = document.getElementById('checklist-count');
-  const checkMsgEl = document.getElementById('checklist-msg');
+  /* Slide 16 — Checklist + Progress Ring helper */
   const CIRC = 2 * Math.PI * 50;
   function renderChecklist() {
+    const ringEl = document.getElementById('checklist-ring');
+    const checkCountEl = document.getElementById('checklist-count');
+    const checkMsgEl = document.getElementById('checklist-msg');
+    const items = viewport.querySelectorAll('#final-checklist .check-item');
+    if (!items.length || !ringEl || !checkCountEl || !checkMsgEl) return;
     let done = 0;
-    document.querySelectorAll('#final-checklist .check-item').forEach((btn) => {
+    items.forEach((btn) => {
       const id = btn.dataset.check;
       const isChecked = Boolean(checks[id]);
       btn.classList.toggle('is-checked', isChecked);
-      btn.querySelector('.check-box').innerHTML = isChecked
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>'
-        : '';
+      const box = btn.querySelector('.check-box');
+      if (box) {
+        box.innerHTML = isChecked
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>'
+          : '';
+      }
       if (isChecked) done++;
     });
-    checkCountEl.textContent = `${done}/5`;
-    ringEl.style.strokeDashoffset = String(CIRC * (1 - done / 5));
-    checkMsgEl.textContent = done === 5
+    const total = items.length;
+    checkCountEl.textContent = `${done}/${total}`;
+    ringEl.style.strokeDashoffset = String(CIRC * (1 - done / total));
+    checkMsgEl.textContent = done === total
       ? 'Équipe prête pour la bascule définitive sur NetVie !'
       : 'Check final des accès & favoris en cours avec l’alternant.';
   }
-  document.querySelectorAll('#final-checklist .check-item').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.check;
+
+  /* ==========================================================================
+     Unified Event Delegation inside #slides-viewport
+     (Supports dynamic slides, reset, and Edit Mode click guard)
+     ========================================================================== */
+  viewport.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('.custom-del-btn');
+    if (delBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const victim = delBtn.closest('.is-custom-bullet, .is-custom-card');
+      if (victim) {
+        victim.remove();
+        saveSlidesEdits();
+      }
+      return;
+    }
+
+    /* Segmented tabs work even in Edit Mode so hidden panels (DAR, Mouvements) stay editable */
+    const roleTab = e.target.closest('#role-filter-tabs .seg-tab');
+    if (roleTab) {
+      const role = roleTab.dataset.role;
+      viewport.querySelectorAll('#role-filter-tabs .seg-tab').forEach((t) => t.classList.toggle('is-active', t === roleTab));
+      viewport.querySelectorAll('#roadmap-grid .roadmap-item').forEach((item) => {
+        if (role === 'all') item.classList.remove('is-dim', 'is-highlight');
+        else {
+          const match = (item.dataset.roles || '').split(' ').includes(role);
+          item.classList.toggle('is-dim', !match);
+          item.classList.toggle('is-highlight', match);
+        }
+      });
+      return;
+    }
+
+    const darTab = e.target.closest('#dar-toggle-tabs .seg-tab');
+    if (darTab) {
+      const mode = darTab.dataset.dar;
+      viewport.querySelectorAll('#dar-toggle-tabs .seg-tab').forEach((t) => t.classList.toggle('is-active', t === darTab));
+      const viewNarr = document.getElementById('dar-view-narrative');
+      const viewCib = document.getElementById('dar-view-ciblee');
+      if (viewNarr) viewNarr.style.display = mode === 'narrative' ? 'grid' : 'none';
+      if (viewCib) viewCib.style.display = mode === 'ciblee' ? 'grid' : 'none';
+      return;
+    }
+
+    const s13Tab = e.target.closest('#s13-role-tabs .seg-tab');
+    if (s13Tab) {
+      const m = s13Tab.dataset.s13;
+      viewport.querySelectorAll('#s13-role-tabs .seg-tab').forEach((t) => t.classList.toggle('is-active', t === s13Tab));
+      const s13Educ = document.getElementById('s13-panel-educ');
+      const s13Mouv = document.getElementById('s13-panel-mouv');
+      if (s13Educ) s13Educ.style.display = m === 'educ' ? 'grid' : 'none';
+      if (s13Mouv) s13Mouv.style.display = m === 'mouv' ? 'grid' : 'none';
+      return;
+    }
+
+    /* Guard interactive buttons while editing so users can click text to edit without navigating */
+    if (isEditMode) {
+      if (e.target.closest('a, [data-goto], [data-pin], #final-checklist .check-item, #unit-filter-pills .unit-chip, #btn-copy-url, #btn-reveal-good, #btn-qr-cover, #btn-qr-slide16, #btn-podium-slide16')) {
+        if (e.target.closest('a')) e.preventDefault();
+        return;
+      }
+      return;
+    }
+
+    if (e.target.closest('#btn-qr-cover, #btn-qr-slide16')) { openQrModal(); return; }
+    if (e.target.closest('#btn-podium-slide16')) { openPodiumModal(); return; }
+
+    const copyBtn = e.target.closest('#btn-copy-url');
+    if (copyBtn) {
+      const urlEl = document.getElementById('netvie-url');
+      const url = urlEl ? urlEl.textContent.trim() : '';
+      if (url) {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => showToast('URL copiée !')).catch(() => fallbackCopy(url));
+        else fallbackCopy(url);
+      }
+      return;
+    }
+
+    const revealBtn = e.target.closest('#btn-reveal-good');
+    if (revealBtn) {
+      const goodBox = document.getElementById('good-example-box');
+      if (goodBox) goodBox.classList.toggle('is-hidden-state');
+      return;
+    }
+
+    const pinEl = e.target.closest('[data-pin]');
+    if (pinEl) { selectHotspot(pinEl.dataset.pin); return; }
+
+    const unitChip = e.target.closest('#unit-filter-pills .unit-chip');
+    if (unitChip) {
+      const unit = unitChip.dataset.unit;
+      viewport.querySelectorAll('#unit-filter-pills .unit-chip').forEach((c) => c.classList.toggle('is-active', c === unitChip));
+      const badge = document.getElementById('active-unit-badge');
+      if (badge) badge.textContent = `Filtre actif : ${unit}`;
+      const r = document.getElementById('fp-residents');
+      const t = document.getElementById('fp-trans');
+      const a = document.getElementById('fp-alerts');
+      const g = document.getElementById('fp-agenda');
+      if (r) r.innerHTML = `Présents, absents, hospitalisés (<strong>${unit}</strong>).`;
+      if (t) t.innerHTML = `Par unité <strong>${unit}</strong>, métier ou non lues.`;
+      if (a) a.innerHTML = `Tâches & retards du secteur <strong>${unit}</strong>.`;
+      if (g) g.innerHTML = `RDV, séances & activités (<strong>${unit}</strong>).`;
+      return;
+    }
+
+    const checkBtn = e.target.closest('#final-checklist .check-item');
+    if (checkBtn) {
+      const id = checkBtn.dataset.check;
       checks[id] = !checks[id];
       saveJSON(STORAGE_CHECKS, checks);
       renderChecklist();
+      return;
+    }
+
+    const gotoBtn = e.target.closest('[data-goto]');
+    if (gotoBtn) { goToSlide(Number(gotoBtn.dataset.goto)); return; }
+  });
+
+  viewport.addEventListener('input', (e) => {
+    if (e.target && e.target.id === 'timeline-slider') {
+      updateTimelineSim();
+      return;
+    }
+    if (isEditMode && e.target && e.target.isContentEditable) {
+      const activeSlide = e.target.closest('.slide');
+      if (activeSlide && (e.target.classList.contains('slide-title') || e.target.classList.contains('cover-title'))) {
+        activeSlide.dataset.title = e.target.textContent.trim().replace(/\s+/g, ' ');
+      }
+      scheduleSlidesSave();
+    }
+  });
+
+  viewport.addEventListener('focusin', (e) => {
+    if (isEditMode && e.target && e.target.isContentEditable) {
+      lastEditableTarget = e.target;
+    }
+  });
+
+  /* ==========================================================================
+     Live HTML Edit Mode (WYSIWYG inline editing + localStorage + HTML Export)
+     ========================================================================== */
+  const EDITABLE_SELECTOR = [
+    '.cover-title', '.cover-desc', '.cover-kicker',
+    '.slide-title', '.slide-subtitle',
+    '.card-title', '.card-text',
+    '.clean-list li > span:not(.dot)',
+    '.callout p', '.callout-title > span',
+    '.practice-strip > span:not(.practice-badge)',
+    '.live-demo-cue-left > span:not(.live-dot):not(.live-demo-tag)',
+    '.cover-stat strong', '.cover-stat span',
+    '.serafin-code', '.serafin-row strong', '.serafin-row span',
+    '.roadmap-item strong', '.roadmap-top span',
+    '.v-step strong', '.v-step span',
+    '.dar-card > strong', '.dar-card > span',
+    '.narrative-ex-card strong', '.narrative-ex-card span',
+    '.filter-preview-card > strong', '.filter-preview-card > span',
+    '.compare-quote', '.compare-box > strong',
+    '.field-memo strong', '.field-memo span',
+    '.step-row strong', '.step-row div > span',
+    '.check-item span.txt',
+    '.hotspot-list-btn strong',
+    '.unit-chip.alt'
+  ].join(', ');
+
+  function applyEditableAttributes(enable) {
+    viewport.querySelectorAll(EDITABLE_SELECTOR).forEach((el) => {
+      if (el.closest('.custom-del-btn')) return;
+      if (enable) {
+        el.setAttribute('contenteditable', 'true');
+        el.setAttribute('spellcheck', 'true');
+      } else {
+        el.removeAttribute('contenteditable');
+        el.removeAttribute('spellcheck');
+      }
+    });
+  }
+
+  function serializeSlidesArray() {
+    return getSlides().map((s) => {
+      const clone = s.cloneNode(true);
+      clone.classList.remove('is-active', 'is-prev');
+      clone.querySelectorAll('[contenteditable]').forEach((el) => {
+        el.removeAttribute('contenteditable');
+        el.removeAttribute('spellcheck');
+      });
+      return clone.outerHTML;
+    });
+  }
+
+  function saveSlidesEdits() {
+    const ok = saveJSON(STORAGE_SLIDES, {
+      updatedAt: new Date().toISOString(),
+      slides: serializeSlidesArray()
+    });
+    if (editSaveStatus) {
+      editSaveStatus.textContent = ok ? 'Sauvegardé ✓' : 'Erreur stockage';
+    }
+  }
+
+  function scheduleSlidesSave() {
+    if (editSaveStatus) editSaveStatus.textContent = 'Sauvegarde…';
+    clearTimeout(slidesSaveTimer);
+    slidesSaveTimer = setTimeout(saveSlidesEdits, 300);
+  }
+
+  function setEditMode(active) {
+    if (active && document.body.classList.contains('presentation-mode')) {
+      setPresentationMode(false);
+    }
+    isEditMode = Boolean(active);
+    document.body.classList.toggle('edit-mode', isEditMode);
+    if (btnEditMode) btnEditMode.classList.toggle('is-active', isEditMode);
+    applyEditableAttributes(isEditMode);
+    if (isEditMode) {
+      if (editSaveStatus) editSaveStatus.textContent = 'Prêt';
+      updateMetaAndDock();
+    } else {
+      lastEditableTarget = null;
+      if (document.activeElement && document.activeElement.isContentEditable) {
+        document.activeElement.blur();
+      }
+      saveSlidesEdits();
+    }
+  }
+
+  btnEditMode?.addEventListener('click', () => setEditMode(!isEditMode));
+  document.getElementById('ed-done')?.addEventListener('click', () => setEditMode(false));
+
+  /* Keep text selection when clicking Bold / Italic */
+  ['ed-bold', 'ed-italic'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+      if (!isEditMode) return;
+      document.execCommand(id === 'ed-bold' ? 'bold' : 'italic', false, null);
+      saveSlidesEdits();
     });
   });
-  renderChecklist();
 
+  document.getElementById('ed-add-bullet')?.addEventListener('click', () => {
+    const activeSlide = getSlides()[current];
+    if (!activeSlide) return;
+    let list = lastEditableTarget?.closest?.('.clean-list');
+    if (!list || !activeSlide.contains(list)) list = activeSlide.querySelector('.clean-list');
+    if (!list) {
+      const body = activeSlide.querySelector('.slide-body');
+      if (!body) { showToast('Impossible d’ajouter une puce sur cette slide.'); return; }
+      const card = document.createElement('div');
+      card.className = 'glass-card card-pad is-custom-card';
+      card.innerHTML = `<button class="custom-del-btn" type="button" title="Supprimer cette carte">×</button>
+        <h3 class="card-title">Points clés</h3>
+        <ul class="clean-list"></ul>`;
+      body.appendChild(card);
+      list = card.querySelector('.clean-list');
+    }
+    const li = document.createElement('li');
+    li.className = 'is-custom-bullet';
+    li.innerHTML = `<span class="dot"></span><span>Nouveau point à compléter</span><button class="custom-del-btn" type="button" title="Supprimer cette puce">×</button>`;
+    list.appendChild(li);
+    applyEditableAttributes(true);
+    const span = li.querySelector('span:not(.dot)');
+    span?.focus();
+    saveSlidesEdits();
+    showToast('Puce ajoutée.');
+  });
+
+  document.getElementById('ed-add-card')?.addEventListener('click', () => {
+    const activeSlide = getSlides()[current];
+    if (!activeSlide) return;
+    const container = activeSlide.querySelector('.slide-body') || activeSlide;
+    const card = document.createElement('div');
+    card.className = 'glass-card card-pad is-custom-card';
+    card.style.flexShrink = '0';
+    card.innerHTML = `<button class="custom-del-btn" type="button" title="Supprimer cette carte">×</button>
+      <h3 class="card-title">Nouvelle carte</h3>
+      <p class="card-text">Cliquez ici pour modifier le texte.</p>`;
+    container.appendChild(card);
+    applyEditableAttributes(true);
+    card.querySelector('.card-title')?.focus();
+    saveSlidesEdits();
+    showToast('Carte ajoutée.');
+  });
+
+  document.getElementById('ed-add-slide')?.addEventListener('click', () => {
+    const list = getSlides();
+    const activeSlide = list[current];
+    const newSlide = document.createElement('section');
+    newSlide.className = 'slide';
+    newSlide.dataset.customSlide = '1';
+    newSlide.dataset.module = 'Slide personnalisée';
+    newSlide.dataset.duration = '5 min';
+    newSlide.dataset.title = 'Nouvelle diapositive';
+    newSlide.innerHTML = `
+      <div class="slide-head">
+        <div class="slide-head-main">
+          <div class="slide-eyebrow">
+            <span class="glass-pill-badge accent">Nouvelle slide</span>
+          </div>
+          <h2 class="slide-title">Titre de la <span class="gradient-text">diapositive</span></h2>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="glass-card card-pad is-custom-card" style="flex-shrink:0;">
+          <button class="custom-del-btn" type="button" title="Supprimer cette carte">×</button>
+          <h3 class="card-title">Points essentiels</h3>
+          <ul class="clean-list">
+            <li class="is-custom-bullet"><span class="dot"></span><span>Premier point clé</span><button class="custom-del-btn" type="button" title="Supprimer cette puce">×</button></li>
+            <li class="is-custom-bullet"><span class="dot"></span><span>Deuxième point clé</span><button class="custom-del-btn" type="button" title="Supprimer cette puce">×</button></li>
+          </ul>
+        </div>
+      </div>`;
+    if (activeSlide && activeSlide.nextSibling) viewport.insertBefore(newSlide, activeSlide.nextSibling);
+    else viewport.appendChild(newSlide);
+    goToSlide(current + 1);
+    applyEditableAttributes(true);
+    newSlide.querySelector('.slide-title')?.focus();
+    saveSlidesEdits();
+    showToast('Nouvelle slide insérée !');
+  });
+
+  document.getElementById('ed-del-slide')?.addEventListener('click', () => {
+    const list = getSlides();
+    if (list.length <= 1) { showToast('Impossible de supprimer la dernière slide.'); return; }
+    if (!confirm(`Supprimer la slide ${current + 1} (« ${list[current].dataset.title || 'Sans titre'} ») ?`)) return;
+    list[current].remove();
+    const nextIdx = Math.max(0, current - 1);
+    current = nextIdx;
+    getSlides().forEach((s, i) => {
+      s.classList.toggle('is-active', i === current);
+      s.classList.toggle('is-prev', i < current);
+    });
+    updateMetaAndDock();
+    saveSlidesEdits();
+    showToast('Slide supprimée.');
+  });
+
+  document.getElementById('ed-reset-slide')?.addEventListener('click', () => {
+    const activeSlide = getSlides()[current];
+    if (!activeSlide) return;
+    const origIdx = activeSlide.dataset.origIndex !== undefined ? Number(activeSlide.dataset.origIndex) : -1;
+    if (origIdx < 0 || !ORIGINAL_SLIDES_HTML[origIdx]) {
+      showToast('Cette slide est personnalisée (utilisez « 🗑 Slide » pour la supprimer).');
+      return;
+    }
+    if (!confirm(`Restaurer la slide ${current + 1} à sa version d’origine ?`)) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = ORIGINAL_SLIDES_HTML[origIdx];
+    const fresh = tmp.firstElementChild;
+    fresh.classList.add('is-active');
+    activeSlide.replaceWith(fresh);
+    if (isEditMode) applyEditableAttributes(true);
+    updateTimelineSim();
+    renderChecklist();
+    updateMetaAndDock();
+    saveSlidesEdits();
+    showToast('Slide restaurée.');
+  });
+
+  document.getElementById('ed-reset-all')?.addEventListener('click', () => {
+    if (!confirm('Réinitialiser TOUTES les slides à leur version d’origine ? Vos modifications HTML enregistrées localement seront effacées.')) return;
+    try { localStorage.removeItem(STORAGE_SLIDES); } catch { /* ignore */ }
+    viewport.innerHTML = ORIGINAL_SLIDES_HTML.join('\n');
+    current = 0;
+    getSlides().forEach((s, i) => {
+      s.classList.toggle('is-active', i === 0);
+      s.classList.remove('is-prev');
+    });
+    if (isEditMode) applyEditableAttributes(true);
+    updateTimelineSim();
+    renderChecklist();
+    updateMetaAndDock();
+    if (editSaveStatus) editSaveStatus.textContent = 'Restauré ✓';
+    showToast('Présentation restaurée à l’origine.');
+  });
+
+  document.getElementById('ed-download-html')?.addEventListener('click', () => {
+    saveSlidesEdits();
+    const docClone = document.documentElement.cloneNode(true);
+    const bodyClone = docClone.querySelector('body');
+    if (bodyClone) bodyClone.classList.remove('edit-mode', 'presentation-mode', 'chrome-idle');
+    const vpClone = docClone.querySelector('#slides-viewport');
+    if (vpClone) {
+      vpClone.innerHTML = serializeSlidesArray().join('\n\n        ');
+      const first = vpClone.querySelector('.slide');
+      if (first) first.classList.add('is-active');
+    }
+    docClone.querySelectorAll('[contenteditable]').forEach((el) => {
+      el.removeAttribute('contenteditable');
+      el.removeAttribute('spellcheck');
+    });
+    docClone.querySelectorAll('.modal-backdrop.is-open').forEach((m) => m.classList.remove('is-open'));
+    const editBtn = docClone.querySelector('#btn-edit-mode');
+    if (editBtn) editBtn.classList.remove('is-active');
+    const ovGrid = docClone.querySelector('#overview-grid');
+    if (ovGrid) ovGrid.innerHTML = '';
+    const scView = docClone.querySelector('#script-view');
+    if (scView) scView.innerHTML = '';
+    const nTa = docClone.querySelector('#notes-textarea');
+    if (nTa) nTa.textContent = '';
+    const toastClone = docClone.querySelector('#toast');
+    if (toastClone) { toastClone.textContent = ''; toastClone.classList.remove('is-visible'); }
+    const htmlOut = '<!DOCTYPE html>\n' + docClone.outerHTML;
+    const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    showToast('index.html mis à jour téléchargé !');
+  });
+
+  updateTimelineSim();
+  renderChecklist();
   updateMetaAndDock();
 })();

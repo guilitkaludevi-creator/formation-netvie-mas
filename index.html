@@ -63,6 +63,10 @@
         <a class="glass-btn glass-btn-teal" href="https://fondation-sjd.netsoins.com/" target="_blank" rel="noopener" title="Ouvrir NetVie / Orisha dans un nouvel onglet pour la démo en direct" aria-label="Ouvrir NetVie">
           <span>NetVie ↗</span>
         </a>
+        <button class="glass-btn presenter-only" id="btn-edit-mode" type="button" title="Modifier le contenu des slides directement (E)" aria-label="Modifier la présentation">
+          <span aria-hidden="true">✏️</span>
+          <span class="btn-label-lg">Éditer</span>
+        </button>
         <button class="glass-btn presenter-only" id="btn-presenter-win" type="button" title="Ouvrir une console formateur synchronisée (2e écran)" aria-label="Console formateur">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
           <span class="btn-label">Console</span>
@@ -80,6 +84,28 @@
         </button>
       </div>
     </header>
+
+    <!-- Live HTML Edit Toolbar (visible only in Edit Mode, strictly hidden in Presentation Mode) -->
+    <div class="edit-toolbar glass-surface presenter-only" id="edit-toolbar" role="toolbar" aria-label="Outils d'édition de la présentation">
+      <div class="edit-toolbar-group">
+        <span class="edit-mode-pill">✏️ Mode Édition</span>
+        <span class="edit-save-status" id="edit-save-status">Sauvegardé</span>
+      </div>
+      <div class="edit-toolbar-group">
+        <button class="glass-btn glass-btn-sm" id="ed-bold" type="button" title="Mettre en gras la sélection"><strong>B</strong></button>
+        <button class="glass-btn glass-btn-sm" id="ed-italic" type="button" title="Mettre en italique la sélection"><em>I</em></button>
+        <button class="glass-btn glass-btn-sm" id="ed-add-bullet" type="button" title="Ajouter une puce dans la slide active">+ Puce</button>
+        <button class="glass-btn glass-btn-sm" id="ed-add-card" type="button" title="Ajouter une carte dans la slide active">+ Carte</button>
+        <button class="glass-btn glass-btn-sm" id="ed-add-slide" type="button" title="Insérer une nouvelle slide après celle-ci">+ Slide</button>
+        <button class="glass-btn glass-btn-sm" id="ed-del-slide" type="button" title="Supprimer la slide courante">🗑 Slide</button>
+      </div>
+      <div class="edit-toolbar-group">
+        <button class="glass-btn glass-btn-sm glass-btn-teal" id="ed-download-html" type="button" title="Télécharger un fichier index.html contenant vos modifications">💾 Télécharger HTML</button>
+        <button class="glass-btn glass-btn-sm" id="ed-reset-slide" type="button" title="Restaurer la slide courante d'origine">↺ Slide</button>
+        <button class="glass-btn glass-btn-sm" id="ed-reset-all" type="button" title="Tout restaurer à la version d'origine">↺ Tout</button>
+        <button class="glass-btn glass-btn-sm glass-btn-primary" id="ed-done" type="button" title="Quitter le mode édition (E)">✓ Terminer</button>
+      </div>
+    </div>
 
     <!-- Main Slide Stage -->
     <main class="stage-wrapper">

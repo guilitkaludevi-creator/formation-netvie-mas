@@ -36,10 +36,10 @@
 
   /* Layout heights */
   --topbar-h: 52px;
-  --dock-open-h: clamp(118px, 19vh, 172px);
+  --dock-open-h: clamp(112px, 16vh, 148px);
   --dock-closed-h: 40px;
   --stage-pad-x: clamp(10px, 1.8vw, 26px);
-  --stage-pad-y: clamp(8px, 1.3vh, 16px);
+  --stage-pad-y: clamp(6px, 1.1vh, 14px);
 
   /* Theme tokens: Sombre Prisme (Default) */
   --bg-base: #0c0714;
@@ -527,7 +527,7 @@ a { color: inherit; text-decoration: none; }
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: clamp(18px, 2.4vh, 30px) clamp(22px, 2.8vw, 40px);
+  padding: clamp(14px, 1.9vh, 24px) clamp(20px, 2.6vw, 38px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -567,7 +567,7 @@ a { color: inherit; text-decoration: none; }
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: clamp(12px, 1.8vh, 20px);
+  margin-bottom: clamp(8px, 1.3vh, 14px);
 }
 .slide-head-main { min-width: 0; }
 .slide-eyebrow { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
@@ -588,7 +588,13 @@ a { color: inherit; text-decoration: none; }
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.5vh, 16px);
+  gap: clamp(8px, 1.2vh, 13px);
+}
+.slide-body > .grid-2,
+.slide-body > .grid-3,
+.slide-body > .grid-4,
+.slide-body > .flow-3 {
+  flex-shrink: 0;
 }
 
 /* Grids */
@@ -620,10 +626,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* Typography & Lists */
-.card-pad { padding: clamp(12px, 1.6vh, 19px) clamp(14px, 1.4vw, 21px); }
-.card-pad-sm { padding: 10px 13px; }
+.card-pad { padding: clamp(10px, 1.35vh, 16px) clamp(14px, 1.4vw, 20px); }
+.card-pad-sm { padding: 9px 12px; }
 .card-title {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: clamp(16.5px, 1.42vw, 21px);
   font-weight: 700; letter-spacing: -0.015em;
   display: flex; align-items: center; gap: 8px;
@@ -632,11 +638,11 @@ a { color: inherit; text-decoration: none; }
 .card-text {
   margin: 0;
   font-size: clamp(15px, 1.22vw, 18.5px);
-  line-height: 1.5;
+  line-height: 1.46;
   color: var(--text-secondary);
 }
 
-.clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
 .clean-list li {
   display: flex; align-items: flex-start; gap: 10px;
   font-size: clamp(15px, 1.22vw, 18.5px);
@@ -978,14 +984,14 @@ a { color: inherit; text-decoration: none; }
 
 .hotspot-list-btn {
   width: 100%; text-align: left;
-  padding: 9px 12px; border-radius: var(--r-sm);
+  padding: 6px 11px; border-radius: var(--r-sm);
   border: 1px solid var(--glass-border);
   background: var(--glass-subtle);
-  display: flex; align-items: center; gap: 11px;
+  display: flex; align-items: center; gap: 10px;
   transition: all var(--dur-fast) var(--ease-glass);
 }
-.hotspot-list-btn strong { font-size: 15px; line-height: 1.25; }
-.hotspot-list-btn div > span { font-size: 13.5px; color: var(--text-muted); line-height: 1.32; }
+.hotspot-list-btn strong { font-size: 14.5px; line-height: 1.2; }
+.hotspot-list-btn div > span { font-size: 13px; color: var(--text-muted); line-height: 1.25; }
 .hotspot-list-btn:hover { background: var(--glass-card-hover); border-color: var(--glass-border-strong); }
 .hotspot-list-btn.is-active { background: var(--teal-bg); border-color: var(--teal-border); }
 .hotspot-num {
@@ -1154,13 +1160,13 @@ a { color: inherit; text-decoration: none; }
 .check-item.is-checked .check-box { background: var(--emerald); border-color: var(--emerald); color: #fff; transform: scale(1.06); }
 .check-item span.txt { font-size: clamp(15.5px, 1.25vw, 18.5px); line-height: 1.42; font-weight: 500; }
 
-.progress-ring-wrap { position: relative; width: 132px; height: 132px; display: grid; place-items: center; margin: 0 auto 8px; }
-.progress-ring-wrap svg { transform: rotate(-90deg); width: 132px; height: 132px; }
+.progress-ring-wrap { position: relative; width: 104px; height: 104px; display: grid; place-items: center; margin: 0 auto 6px; }
+.progress-ring-wrap svg { transform: rotate(-90deg); width: 104px; height: 104px; }
 .ring-bg { fill: none; stroke: var(--glass-border); stroke-width: 10; }
 .ring-fg { fill: none; stroke: url(#ringGrad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 480ms var(--ease-glass); }
 .ring-label { position: absolute; text-align: center; line-height: 1.1; }
-.ring-label strong { display: block; font-size: 30px; font-weight: 800; }
-.ring-label span { font-size: 13px; color: var(--text-muted); }
+.ring-label strong { display: block; font-size: 26px; font-weight: 800; }
+.ring-label span { font-size: 12px; color: var(--text-muted); }
 
 /* ==========================================================================
    Presenter Comments Dock (STRICTLY HIDDEN IN PRESENTATION MODE)

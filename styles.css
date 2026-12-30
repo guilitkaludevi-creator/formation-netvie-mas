@@ -973,7 +973,7 @@ a { color: inherit; text-decoration: none; }
 
 .hotspot-list-btn {
   width: 100%; text-align: left;
-  padding: 10px 12px; border-radius: var(--r-sm);
+  padding: 8px 11px; border-radius: var(--r-sm);
   border: 1px solid var(--glass-border);
   background: var(--glass-subtle);
   display: flex; align-items: center; gap: 10px;
@@ -1012,8 +1012,9 @@ a { color: inherit; text-decoration: none; }
   background: var(--glass-subtle); border: 1px solid var(--glass-border);
   display: flex; flex-direction: column; gap: 4px;
 }
-.filter-preview-card strong { font-size: 12.6px; display: flex; align-items: center; gap: 6px; }
-.filter-preview-card span { font-size: 11.8px; color: var(--text-secondary); line-height: 1.38; }
+.filter-preview-card > strong { font-size: 12.6px; display: flex; align-items: center; gap: 6px; }
+.filter-preview-card > span { font-size: 11.8px; color: var(--text-secondary); line-height: 1.38; }
+.filter-preview-card > span strong { display: inline; color: var(--text-primary); font-weight: 700; }
 
 /* ==========================================================================
    Slide 7: Bad vs Good Comparator
@@ -1032,15 +1033,16 @@ a { color: inherit; text-decoration: none; }
    Slide 8: DAR Cards & Example Cards
    ========================================================================== */
 .dar-card {
-  padding: 10px 13px; border-radius: var(--r-sm);
+  padding: 8px 12px; border-radius: var(--r-sm);
   background: var(--glass-subtle); border: 1px solid var(--glass-border);
   border-left: 4px solid var(--fuchsia);
 }
 .dar-card.d { border-left-color: #eab308; }
 .dar-card.a { border-left-color: #ec4899; }
 .dar-card.r { border-left-color: #38bdf8; }
-.dar-card strong { font-size: 12.5px; display: block; margin-bottom: 2px; }
-.dar-card span { font-size: 12px; color: var(--text-secondary); line-height: 1.38; }
+.dar-card > strong { font-size: 12.4px; display: block; margin-bottom: 2px; }
+.dar-card > span { font-size: 11.8px; color: var(--text-secondary); line-height: 1.36; }
+.dar-card > span strong { display: inline; color: var(--text-primary); font-weight: 700; }
 
 .narrative-ex-card {
   padding: 12px 14px; border-radius: var(--r-md);
@@ -1076,7 +1078,24 @@ a { color: inherit; text-decoration: none; }
   transition: transform var(--dur-fast);
 }
 .timeline-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
-.timeline-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.timeline-labels {
+  position: relative;
+  height: 18px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-labels span,
+.timeline-labels strong {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.timeline-labels .tl-0  { left: 0; }
+.timeline-labels .tl-12 { left: 12.5%; transform: translateX(-50%); }
+.timeline-labels .tl-25 { left: 25%; transform: translateX(-50%); color: var(--text-primary); }
+.timeline-labels .tl-75 { left: 75%; transform: translateX(-50%); }
+.timeline-labels .tl-100{ right: 0; }
 
 /* ==========================================================================
    Slide 12: RDV Memo Fields
@@ -1288,7 +1307,10 @@ body.presentation-mode .pres-float-nav { display: inline-flex; }
   .callout p { font-size: 11.6px; line-height: 1.34; }
   .practice-strip, .live-demo-cue { padding: 7px 12px; font-size: 11.6px; }
   .unit-chip { padding: 3px 9px; font-size: 10.6px; }
-  .dar-card, .narrative-ex-card, .serafin-row, .v-step, .field-memo, .filter-preview-card { padding: 8px 11px; }
+  .dar-card, .narrative-ex-card, .serafin-row, .v-step, .field-memo, .filter-preview-card { padding: 7px 10px; }
+  .hotspot-list-btn { padding: 6px 10px; }
+  .hotspot-detail-card, #hotspot-detail-card { padding: 8px 11px; }
+  .flow-3 .card-pad { padding: 8px 11px; }
   .step-row { padding: 8px 11px; }
   .roadmap-item { padding: 8px 10px; }
   .wf-grid { padding: 9px; gap: 7px; }

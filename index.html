@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Formation NetVie — Rappel opérationnel (MAS Paul de Magallon)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239d24ab'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='26' font-weight='800' fill='white'%3ENV%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -529,8 +530,8 @@
                 <div class="glass-card card-pad">
                   <h3 class="card-title">Sélectionner un filtre d'unité</h3>
                   <div class="unit-chips" id="unit-filter-pills" style="margin-bottom:9px;">
-                    <button class="unit-chip is-interactive is-active" type="button" data-unit="M1 A">M1 A</button>
-                    <button class="unit-chip is-interactive" type="button" data-unit="M1 B">M1 B</button>
+                    <button class="unit-chip is-interactive is-active" type="button" data-unit="M1A">M1A</button>
+                    <button class="unit-chip is-interactive" type="button" data-unit="M1B">M1B</button>
                     <button class="unit-chip is-interactive" type="button" data-unit="M2A">M2A</button>
                     <button class="unit-chip is-interactive" type="button" data-unit="M2B">M2B</button>
                     <button class="unit-chip is-interactive" type="button" data-unit="M3A">M3A</button>
@@ -558,24 +559,24 @@
                 <div class="glass-card card-pad" style="border-color:var(--teal-border);">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                     <h3 class="card-title" style="margin:0;">Aperçu des 4 vues filtrées</h3>
-                    <span class="glass-pill-badge teal" id="active-unit-badge">Filtre actif : M1 A</span>
+                    <span class="glass-pill-badge teal" id="active-unit-badge">Filtre actif : M1A</span>
                   </div>
                   <div class="grid-2" style="gap:9px;">
                     <div class="filter-preview-card">
                       <strong>👥 Résidents de l'unité</strong>
-                      <span id="fp-residents">Présents, absents et hospitalisés rattachés à <strong>M1 A</strong> visibles en un coup d'œil.</span>
+                      <span id="fp-residents">Présents, absents et hospitalisés rattachés à <strong>M1A</strong> visibles en un coup d'œil.</span>
                     </div>
                     <div class="filter-preview-card">
                       <strong>📝 Transmissions</strong>
-                      <span id="fp-trans">Tri par unité <strong>M1 A</strong>, catégorie (soins, éducatif, médical), métier ou non lues / importantes.</span>
+                      <span id="fp-trans">Tri par unité <strong>M1A</strong>, catégorie (soins, éducatif, médical), métier ou non lues / importantes.</span>
                     </div>
                     <div class="filter-preview-card">
                       <strong>⚡ Alertes & plan de soin</strong>
-                      <span id="fp-alerts">Exactement les tâches et retards inscrits sur le secteur <strong>M1 A</strong>.</span>
+                      <span id="fp-alerts">Exactement les tâches et retards inscrits sur le secteur <strong>M1A</strong>.</span>
                     </div>
                     <div class="filter-preview-card">
                       <strong>📅 Agenda du jour</strong>
-                      <span id="fp-agenda">RDV médicaux, séances et activités du jour filtrés sur <strong>M1 A</strong> ou par professionnel.</span>
+                      <span id="fp-agenda">RDV médicaux, séances et activités du jour filtrés sur <strong>M1A</strong> ou par professionnel.</span>
                     </div>
                   </div>
                 </div>
@@ -870,11 +871,11 @@
                 <input class="timeline-slider" id="timeline-slider" type="range" min="-4" max="12" step="0.5" value="0" aria-label="Déplacer l'heure de validation autour du soin de 09h00">
               </div>
               <div class="timeline-labels">
-                <span>05h00 (H-4h)</span>
-                <span>07h00 (-2h : ouverture)</span>
-                <strong style="color:var(--text-primary);">09h00 (prévu)</strong>
-                <span>17h00 (+8h : fermeture)</span>
-                <span>21h00 (H+12h)</span>
+                <span class="tl-0">05h00 (H-4h)</span>
+                <span class="tl-12">07h00 (-2h)</span>
+                <strong class="tl-25">09h00 (prévu)</strong>
+                <span class="tl-75">17h00 (+8h)</span>
+                <span class="tl-100">21h00 (H+12h)</span>
               </div>
             </div>
 

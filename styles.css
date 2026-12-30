@@ -1398,6 +1398,19 @@ body.presentation-mode .pres-float-nav { display: inline-flex; }
   .slide-head { flex-direction: column; gap: 8px; }
 }
 
+@media (max-width: 600px) {
+  .topbar-right { gap: 4px; justify-content: flex-start; }
+  .topbar-right .glass-btn { padding: 0 8px; height: 30px; font-size: 11.5px; }
+  .topbar-right .glass-btn-icon { width: 30px; padding: 0; }
+  .timeline-labels .tl-0,
+  .timeline-labels .tl-100 { display: none; }
+  .timeline-labels .tl-12 { left: 14%; }
+  .timeline-labels .tl-25 { left: 36%; }
+  .timeline-labels .tl-75 { left: 78%; }
+  .wf-topbar { flex-wrap: wrap; height: auto; padding: 8px 10px; gap: 6px; }
+  .wf-search { order: 3; max-width: 100%; flex-basis: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

@@ -7,7 +7,7 @@
   'use strict';
 
   const STORAGE_THEME = 'netvie_formation_theme_v1';
-  const STORAGE_SLIDES = 'netvie_formation_slides_html_v3';
+  const STORAGE_SLIDES = 'netvie_formation_slides_html_v4';
 
   /* Oral scripts aligned to the 4-slide order: [Couverture, Programme, Règles du jeu, SERAPHIN-PH] */
   const SLIDE_SCRIPTS = [
@@ -563,7 +563,7 @@
     '.live-demo-cue-left > span:not(.live-dot):not(.live-demo-tag)',
     '.cover-stat strong', '.cover-stat span',
     '.serafin-code', '.serafin-row strong', '.serafin-row span',
-    '.roadmap-item strong', '.roadmap-top span'
+    '.roadmap-item strong', '.roadmap-top span', '.roadmap-item span.desc'
   ].join(', ');
 
   function applyEditableAttributes(enable) {

@@ -7,18 +7,21 @@
   'use strict';
 
   const STORAGE_THEME = 'netvie_formation_theme_v1';
-  const STORAGE_SLIDES = 'netvie_formation_slides_html_v2';
+  const STORAGE_SLIDES = 'netvie_formation_slides_html_v3';
 
-  /* Oral scripts aligned to the new 3-slide order: [Couverture, Programme, SERAPHIN-PH] */
+  /* Oral scripts aligned to the 4-slide order: [Couverture, Programme, Règles du jeu, SERAPHIN-PH] */
   const SLIDE_SCRIPTS = [
     [
       '<strong>Poser le cadre (15 min) :</strong> « Bonjour à toutes et à tous, merci d’être là. Vous avez déjà suivi la formation sur NetVie, donc aujourd’hui, l’idée n’est pas de tout reprendre depuis zéro. On se réunit pour un rappel opérationnel avant la mise en place définitive du logiciel à la MAS : rafraîchir les automatismes, harmoniser nos pratiques entre équipes et lever les derniers blocages pour démarrer sereinement le jour J. »'
     ],
     [
       '<strong>Le programme (2h) :</strong> « On est ensemble pour 2 heures, en mode rappels concrets, démonstrations ciblées et remises en main rapides — avec une petite pause possible si vous en ressentez le besoin. »',
+      '<span class="script-action">[Astuce] Cliquez sur la slide (ou Espace / →) pour révéler les 8 modules un par un.</span>'
+    ],
+    [
       '<strong>Les 3 règles du jeu :</strong> 1. « Pas de jugement — chacun a son rythme et son niveau d’aisance avec l’outil. » 2. « Toutes les questions sont les bienvenues : il n’y a pas de question bête, c’est maintenant qu’il faut les poser. » 3. « On s’écoute, parce que la question d’un collègue aide souvent les autres. »',
       '<strong>Soutien technique :</strong> « Notre alternant est présent dans la salle tout au long de la session : si un identifiant, un mot de passe ou un favori coince, faites-lui signe tout de suite, il vous débloque sans ralentir le groupe. »',
-      '<span class="script-action">[Astuce] Cliquez sur la slide (ou Espace / →) pour révéler chaque module et chaque règle un par un.</span>'
+      '<span class="script-action">[Astuce] Révélez les 3 règles puis le bandeau Soutien SI un par un.</span>'
     ],
     [
       '<strong>Rappel de l’enjeu — le lien avec SERAPHIN-PH :</strong> « Avant de repasser sur l’outil, je vous rappelle pourquoi cette rigueur dès le lancement est aussi importante. NetVie est notre outil centralisé au quotidien : il nous permet de tracer chaque action — les soins, l’accompagnement éducatif, les activités — pour ensuite justifier et valider les besoins réels des résidents. C’est concrètement ce qui alimente les financements et les moyens de la MAS. Donc tout ce qu’on trace ensemble rend visible notre vrai travail sur le terrain. »',
@@ -517,21 +520,6 @@
       return;
     }
 
-    const roleTab = e.target.closest('#role-filter-tabs .seg-tab');
-    if (roleTab) {
-      const role = roleTab.dataset.role;
-      viewport.querySelectorAll('#role-filter-tabs .seg-tab').forEach((t) => t.classList.toggle('is-active', t === roleTab));
-      viewport.querySelectorAll('#roadmap-grid .roadmap-item').forEach((item) => {
-        if (role === 'all') item.classList.remove('is-dim', 'is-highlight');
-        else {
-          const match = (item.dataset.roles || '').split(' ').includes(role);
-          item.classList.toggle('is-dim', !match);
-          item.classList.toggle('is-highlight', match);
-        }
-      });
-      return;
-    }
-
     if (isEditMode) {
       if (e.target.closest('a, [data-goto]')) e.preventDefault();
       return;
@@ -541,7 +529,7 @@
     if (gotoBtn) { goToSlide(Number(gotoBtn.dataset.goto), 0); return; }
 
     /* Clicking slide background or non-interactive content reveals the next step */
-    if (!e.target.closest('button, a, input, textarea, .seg-tab, .roadmap-item, .custom-del-btn')) {
+    if (!e.target.closest('button, a, input, textarea, .roadmap-item, .custom-del-btn')) {
       stepNext();
     }
   });

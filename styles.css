@@ -1517,6 +1517,157 @@ body.presentation-mode .custom-del-btn {
 }
 
 /* ==========================================================================
+   4-Slide Edition: Uniform Monochrome Text & Full-Viewport Balanced Layout
+   ========================================================================== */
+.slide .gradient-text {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--text-primary);
+}
+.slide,
+.slide .cover-kicker,
+.slide .cover-title,
+.slide .cover-desc,
+.slide .cover-stat strong,
+.slide .cover-stat span,
+.slide .slide-title,
+.slide .slide-subtitle,
+.slide .glass-pill-badge,
+.slide .card-title,
+.slide .card-text,
+.slide .clean-list li,
+.slide .clean-list li strong,
+.slide .callout,
+.slide .callout-title,
+.slide .callout p,
+.slide .practice-strip,
+.slide .practice-badge,
+.slide .live-demo-cue,
+.slide .live-demo-tag,
+.slide .roadmap-top,
+.slide .roadmap-item strong,
+.slide .flow-arrow {
+  color: var(--text-primary);
+}
+.slide .card-title svg,
+.slide .callout-title svg {
+  color: var(--text-primary);
+}
+
+/* Slide 1: Cover — larger balanced text & vertical stat stack */
+.cover-layout .cover-title { font-size: clamp(44px, 5vw, 76px); }
+.cover-layout .cover-desc { font-size: clamp(20px, 1.85vw, 28px); margin: 18px 0 26px; }
+.cover-layout .cover-pills { gap: 10px; margin-bottom: 24px; }
+.cover-stat-stack {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.cover-stat-stack .cover-stat {
+  padding: clamp(22px, 3vh, 36px) clamp(22px, 2.4vw, 34px);
+}
+.cover-stat-stack .cover-stat strong {
+  font-size: clamp(34px, 3.4vw, 52px);
+  margin-bottom: 6px;
+}
+.cover-stat-stack .cover-stat span {
+  font-size: clamp(17px, 1.45vw, 22px);
+}
+
+/* Slide 2: Programme (2h) — full 4x2 grid filling the viewport */
+.slide-body > .roadmap-grid-full {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+}
+.roadmap-grid-full .roadmap-item {
+  padding: clamp(18px, 2.4vh, 30px) clamp(18px, 1.8vw, 26px);
+  justify-content: space-between;
+  gap: 12px;
+}
+.roadmap-grid-full .roadmap-top {
+  font-size: clamp(14.5px, 1.2vw, 18px);
+}
+.roadmap-grid-full .roadmap-item strong {
+  font-size: clamp(20px, 1.85vw, 28px);
+  line-height: 1.22;
+}
+
+/* Slide 3: Rules — 3 tall balanced cards + large SI strip */
+.slide-body > .rules-grid-full {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 28px);
+}
+.rules-grid-full .glass-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(24px, 3.4vh, 42px) clamp(22px, 2.2vw, 32px);
+}
+.rules-grid-full .flow-step-num {
+  width: 52px;
+  height: 52px;
+  font-size: 24px;
+}
+.rules-grid-full .card-title {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: clamp(23px, 2.1vw, 33px);
+  line-height: 1.15;
+  margin-bottom: 0;
+}
+.rules-grid-full .card-text {
+  font-size: clamp(18px, 1.55vw, 24px);
+  line-height: 1.45;
+}
+.rules-strip-lg {
+  padding: clamp(14px, 2vh, 22px) clamp(18px, 2vw, 26px);
+  font-size: clamp(17px, 1.45vw, 22px);
+}
+.rules-strip-lg .practice-badge {
+  font-size: 14px;
+  padding: 5px 13px;
+}
+
+/* Slide 4: Enjeux & SERAPHIN-PH — full flow + 3 pillar cards */
+.flow-3-lg .glass-card {
+  padding: clamp(18px, 2.4vh, 28px) clamp(18px, 1.8vw, 26px);
+}
+.flow-3-lg .card-title {
+  font-size: clamp(19px, 1.7vw, 26px);
+}
+.flow-3-lg .card-text {
+  font-size: clamp(16.5px, 1.38vw, 21px);
+}
+.slide-body > .pillars-grid-full {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  gap: clamp(14px, 1.8vw, 24px);
+}
+.pillars-grid-full .glass-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(20px, 2.8vh, 34px) clamp(20px, 2vw, 28px);
+}
+.pillars-grid-full .card-title {
+  font-size: clamp(20px, 1.8vw, 28px);
+  line-height: 1.2;
+}
+.pillars-grid-full .card-text {
+  font-size: clamp(17px, 1.42vw, 22px);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
    Responsive Tuning (Laptops 1280-1380, Split-screen 820-1199, Mobile <=819)
    ========================================================================== */
 @media (max-width: 1380px) {
@@ -1558,6 +1709,24 @@ body.presentation-mode .custom-del-btn {
   .step-row { padding: 9px 12px; }
   .roadmap-item { padding: 8px 11px; }
   .wf-grid { padding: 9px; gap: 7px; }
+  .cover-layout .cover-title { font-size: clamp(36px, 4.2vw, 56px); }
+  .cover-layout .cover-desc { font-size: clamp(17px, 1.5vw, 22px); margin: 12px 0 18px; }
+  .cover-stat-stack .cover-stat { padding: 16px 20px; }
+  .cover-stat-stack .cover-stat strong { font-size: clamp(28px, 2.8vw, 40px); }
+  .roadmap-grid-full .roadmap-item { padding: 14px 16px; gap: 8px; }
+  .roadmap-grid-full .roadmap-top { font-size: 13.5px; }
+  .roadmap-grid-full .roadmap-item strong { font-size: clamp(17px, 1.55vw, 22px); }
+  .rules-grid-full .glass-card { padding: 18px 20px; gap: 10px; }
+  .rules-grid-full .flow-step-num { width: 42px; height: 42px; font-size: 20px; }
+  .rules-grid-full .card-title { font-size: clamp(19px, 1.8vw, 26px); gap: 10px; }
+  .rules-grid-full .card-text { font-size: clamp(16px, 1.35vw, 19px); }
+  .rules-strip-lg { padding: 10px 16px; font-size: 15.5px; }
+  .flow-3-lg .glass-card { padding: 14px 16px; }
+  .flow-3-lg .card-title { font-size: clamp(17px, 1.45vw, 21px); }
+  .flow-3-lg .card-text { font-size: 15px; }
+  .pillars-grid-full .glass-card { padding: 14px 18px; gap: 6px; }
+  .pillars-grid-full .card-title { font-size: clamp(17.5px, 1.55vw, 22px); }
+  .pillars-grid-full .card-text { font-size: 15.5px; }
 }
 
 @media (max-width: 1120px) {
@@ -1571,6 +1740,8 @@ body.presentation-mode .custom-del-btn {
   .col-stack { overflow: visible; min-height: auto; padding-right: 0; }
   .slide-body { flex: 0 0 auto; }
   .roadmap-grid, .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slide-body > .roadmap-grid-full { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .slide-body > .rules-grid-full, .slide-body > .pillars-grid-full { grid-template-columns: 1fr; }
   .flow-3 { grid-template-columns: 1fr; }
   .flow-arrow { transform: rotate(90deg); margin: 0 auto; }
   .netvie-wireframe { min-height: 290px; }

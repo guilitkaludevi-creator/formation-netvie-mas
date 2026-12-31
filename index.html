@@ -33,7 +33,7 @@
         </div>
         <button class="slide-counter-btn" id="btn-overview" type="button" title="Plan des diapositives (O)" aria-label="Plan des diapositives">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span id="slide-counter">1 / 3</span>
+          <span id="slide-counter">1 / 4</span>
         </button>
       </div>
 
@@ -47,12 +47,12 @@
         <button class="glass-btn glass-btn-icon" id="btn-next" type="button" title="Étape / slide suivante (→ ou Espace)" aria-label="Étape suivante">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <span class="step-pill" id="step-indicator" title="Étape révélée sur la slide active">0 / 7</span>
+        <span class="step-pill" id="step-indicator" title="Étape révélée sur la slide active">0 / 4</span>
         <button class="glass-btn glass-btn-sm" id="btn-reveal-all" type="button" title="Afficher ou masquer toutes les étapes de la slide (A)">Tout</button>
       </div>
 
       <div class="topbar-right">
-        <a class="glass-btn glass-btn-teal" href="https://fondation-sjd.netsoins.com/" target="_blank" rel="noopener" title="Ouvrir NetVie / Orisha dans un nouvel onglet pour la démo en direct" aria-label="Ouvrir NetVie">
+        <a class="glass-btn glass-btn-teal" href="https://fondation-sjd.netsoins.com/" target="_blank" rel="noopener" title="Ouvrir NetVie / Orisha dans un nouvel onglet" aria-label="Ouvrir NetVie">
           <span>NetVie ↗</span>
         </a>
         <button class="glass-btn presenter-only" id="btn-edit-mode" type="button" title="Modifier le contenu des slides directement (E)" aria-label="Modifier la présentation">
@@ -113,7 +113,7 @@
                 <span>MAS Paul de Magallon</span>
               </div>
               <h1 class="cover-title">
-                Rappel opérationnel <span class="gradient-text">NetVie</span>
+                Rappel opérationnel NetVie
               </h1>
               <p class="cover-desc" data-step="1">
                 Rafraîchir les automatismes avant la bascule.
@@ -122,9 +122,8 @@
                 <div class="cover-pills">
                   <span class="glass-pill-badge accent">2h00</span>
                   <span class="glass-pill-badge teal">AS / IDE / Éducateurs / Encadrement</span>
-                  <span class="glass-pill-badge amber">Démo Orisha</span>
                 </div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
                   <button class="glass-btn glass-btn-primary" type="button" data-goto="1">
                     <span>Démarrer</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
@@ -135,122 +134,111 @@
             </div>
 
             <div class="glass-card cover-orb-card" data-step="3">
-              <div class="cover-stat-grid">
+              <div class="cover-stat-grid cover-stat-stack">
                 <div class="cover-stat"><strong>2h00</strong><span>Méthodo + Pratique</span></div>
                 <div class="cover-stat" data-step="4"><strong>8 modules</strong><span>De l'accès au DLU</span></div>
-                <div class="cover-stat" data-step="5"><strong>Live Orisha</strong><span>Projection directe</span></div>
-                <div class="cover-stat" data-step="6"><strong>Jour J</strong><span>Zéro accès bloqué</span></div>
-              </div>
-              <div class="callout violet" data-step="7">
-                <div class="callout-title">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                  <span>Fil conducteur</span>
-                </div>
-                <p>Chaque action tracée nourrit <strong>SERAPHIN-PH</strong>.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SLIDE 2 — PROGRAMME (2H) & RÈGLES DU JEU (ancienne page 3) -->
-        <section class="slide" data-slide="1" data-orig-index="1" data-module="Module 1 • 15 min" data-duration="15 min" data-title="Programme 2h & Règles du jeu">
+        <!-- SLIDE 2 — PROGRAMME (2H) -->
+        <section class="slide" data-slide="1" data-orig-index="1" data-module="Module 1 • 15 min" data-duration="15 min" data-title="Programme de la séance (2h)">
           <div class="slide-head">
             <div class="slide-head-main">
               <div class="slide-eyebrow">
                 <span class="glass-pill-badge accent">Module 1 • 15 min</span>
               </div>
-              <h2 class="slide-title">Programme (2h) & <span class="gradient-text">règles du jeu</span></h2>
-            </div>
-            <div class="seg-tabs" id="role-filter-tabs" role="tablist" aria-label="Filtrer par métier">
-              <button class="seg-tab is-active" type="button" data-role="all">Tous</button>
-              <button class="seg-tab" type="button" data-role="AS">AS</button>
-              <button class="seg-tab" type="button" data-role="IDE">IDE</button>
-              <button class="seg-tab" type="button" data-role="EDUC">Éducateurs</button>
-              <button class="seg-tab" type="button" data-role="ENC">Encadrement</button>
+              <h2 class="slide-title">Programme de la séance (2h)</h2>
             </div>
           </div>
 
           <div class="slide-body">
-            <div class="roadmap-grid" id="roadmap-grid">
-              <button class="roadmap-item" type="button" data-goto="2" data-roles="AS IDE EDUC ENC" data-step="1">
+            <div class="roadmap-grid roadmap-grid-full" id="roadmap-grid">
+              <button class="roadmap-item" type="button" data-goto="3" data-step="1">
                 <div class="roadmap-top"><span>1. Accueil</span><span>15 min</span></div>
                 <strong>SERAPHIN-PH & cadrage</strong>
-                <div class="roadmap-tags"><span class="role-mini">Tous</span></div>
               </button>
-              <button class="roadmap-item" type="button" data-roles="AS IDE EDUC ENC" data-step="2">
+              <button class="roadmap-item" type="button" data-step="2">
                 <div class="roadmap-top"><span>2. Accès</span><span>20–25 min</span></div>
                 <strong>Session, favori & filtres</strong>
-                <div class="roadmap-tags"><span class="role-mini">AS</span><span class="role-mini">IDE</span><span class="role-mini">EDUC</span><span class="role-mini">ENC</span></div>
               </button>
-              <button class="roadmap-item" type="button" data-roles="AS IDE EDUC ENC" data-step="3">
+              <button class="roadmap-item" type="button" data-step="3">
                 <div class="roadmap-top"><span>3. Transmissions</span><span>25 min</span></div>
                 <strong>Narrative vs Ciblée DAR</strong>
-                <div class="roadmap-tags"><span class="role-mini">AS</span><span class="role-mini">IDE</span><span class="role-mini">EDUC</span></div>
               </button>
-              <button class="roadmap-item" type="button" data-roles="AS IDE ENC" data-step="4">
+              <button class="roadmap-item" type="button" data-step="4">
                 <div class="roadmap-top"><span>4. Plan de soin</span><span>25 min</span></div>
                 <strong>Fenêtre 2h / 8h & signature</strong>
-                <div class="roadmap-tags"><span class="role-mini">AS</span><span class="role-mini">IDE</span></div>
               </button>
-              <button class="roadmap-item" type="button" data-roles="AS IDE EDUC ENC" data-step="5">
+              <button class="roadmap-item" type="button" data-step="5">
                 <div class="roadmap-top"><span>5. Agendas & Mouv.</span><span>20 min</span></div>
                 <strong>RDV, activités & absences</strong>
-                <div class="roadmap-tags"><span class="role-mini">EDUC : PP</span><span class="role-mini">AS/IDE : Mouv.</span></div>
               </button>
-              <button class="roadmap-item" type="button" data-roles="AS IDE ENC" data-step="6">
+              <button class="roadmap-item" type="button" data-step="6">
                 <div class="roadmap-top"><span>6. Relevés</span><span>10 min</span></div>
                 <strong>Constantes & alertes</strong>
-                <div class="roadmap-tags"><span class="role-mini">AS</span><span class="role-mini">IDE</span></div>
               </button>
-              <button class="roadmap-item" type="button" data-roles="AS IDE EDUC ENC" data-step="7">
+              <button class="roadmap-item" type="button" data-step="7">
                 <div class="roadmap-top"><span>7. DLU</span><span>5–10 min</span></div>
                 <strong>Dossier de liaison</strong>
-                <div class="roadmap-tags"><span class="role-mini">Tous</span></div>
               </button>
-              <button class="roadmap-item" type="button" data-roles="AS IDE EDUC ENC" data-step="8">
+              <button class="roadmap-item" type="button" data-step="8">
                 <div class="roadmap-top"><span>8. Clôture</span><span>5 min</span></div>
                 <strong>5 réflexes clés & Q/R</strong>
-                <div class="roadmap-tags"><span class="role-mini">Tous</span></div>
               </button>
             </div>
+          </div>
+        </section>
 
-            <div class="grid-3">
-              <div class="glass-card card-pad" data-step="9">
+        <!-- SLIDE 3 — LES RÈGLES DU JEU -->
+        <section class="slide" data-slide="2" data-orig-index="2" data-module="Module 1 • Cadre" data-duration="5 min" data-title="Les règles du jeu">
+          <div class="slide-head">
+            <div class="slide-head-main">
+              <div class="slide-eyebrow">
+                <span class="glass-pill-badge accent">Module 1 • Cadre</span>
+              </div>
+              <h2 class="slide-title">Les règles du jeu</h2>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-3 rules-grid-full">
+              <div class="glass-card card-pad" data-step="1">
                 <h3 class="card-title"><span class="flow-step-num">1</span>Pas de jugement</h3>
                 <p class="card-text">Chacun son rythme.</p>
               </div>
-              <div class="glass-card card-pad" data-step="10">
+              <div class="glass-card card-pad" data-step="2">
                 <h3 class="card-title"><span class="flow-step-num">2</span>Questions bienvenues</h3>
                 <p class="card-text">On lève les blocages maintenant.</p>
               </div>
-              <div class="glass-card card-pad" data-step="11">
+              <div class="glass-card card-pad" data-step="3">
                 <h3 class="card-title"><span class="flow-step-num">3</span>On s'écoute</h3>
                 <p class="card-text">Une question aide tout le groupe.</p>
               </div>
             </div>
 
-            <div class="practice-strip" data-step="12">
+            <div class="practice-strip rules-strip-lg" data-step="4">
               <span class="practice-badge">Soutien SI</span>
               <span><strong>Alternant SI présent en salle</strong> pour tout souci d'accès ou de favori.</span>
             </div>
           </div>
         </section>
 
-        <!-- SLIDE 3 — ENJEUX & SERAPHIN-PH (ancienne page 2) -->
-        <section class="slide" data-slide="2" data-orig-index="2" data-module="Module 1 • 15 min" data-duration="15 min" data-title="Enjeux & SERAPHIN-PH">
+        <!-- SLIDE 4 — ENJEUX & SERAPHIN-PH -->
+        <section class="slide" data-slide="3" data-orig-index="3" data-module="Module 1 • Enjeux" data-duration="10 min" data-title="Enjeux & SERAPHIN-PH">
           <div class="slide-head">
             <div class="slide-head-main">
               <div class="slide-eyebrow">
-                <span class="glass-pill-badge accent">Module 1 • 15 min</span>
-                <span class="glass-pill-badge teal">Enjeux</span>
+                <span class="glass-pill-badge accent">Module 1 • Enjeux</span>
               </div>
-              <h2 class="slide-title">Pourquoi tracer : lien <span class="gradient-text">SERAPHIN-PH</span></h2>
+              <h2 class="slide-title">Pourquoi tracer : lien SERAPHIN-PH</h2>
               <p class="slide-subtitle">« Ce qui n'est pas tracé n'existe pas. »</p>
             </div>
           </div>
 
           <div class="slide-body">
-            <div class="flow-3">
+            <div class="flow-3 flow-3-lg">
               <div class="glass-card card-pad" data-step="1">
                 <div class="card-title"><span class="flow-step-num">1</span>Actions terrain</div>
                 <p class="card-text">Soins, éducatif, activités, séances.</p>
@@ -271,43 +259,22 @@
               </div>
             </div>
 
-            <div class="split-50-50">
-              <div class="col-stack">
-                <div class="glass-card card-pad" data-step="4">
-                  <h3 class="card-title">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    Pourquoi c'est essentiel
-                  </h3>
-                  <ul class="clean-list">
-                    <li><span class="dot"></span><span><strong>Sécurité & continuité</strong> de soin</span></li>
-                    <li data-step="5"><span class="dot"></span><span><strong>Charge réelle valorisée</strong></span></li>
-                    <li data-step="6"><span class="dot"></span><span><strong>Pratiques harmonisées</strong> entre équipes</span></li>
-                  </ul>
-                </div>
+            <div class="grid-3 pillars-grid-full">
+              <div class="glass-card card-pad" data-step="4">
+                <h3 class="card-title">Sécurité & continuité</h3>
+                <p class="card-text">Protéger le résident et fiabiliser les relèves.</p>
               </div>
-
-              <div class="col-stack">
-                <div class="glass-card card-pad" data-step="7">
-                  <h3 class="card-title">Codes SERAPHIN-PH dans NetVie</h3>
-                  <div class="col-stack" style="gap:8px;overflow:visible;padding-right:0;">
-                    <div class="serafin-row">
-                      <span class="serafin-code">2.1.2.1</span>
-                      <div><strong>Séances paramédicales</strong><span>Psychomotricité, ergo, kiné…</span></div>
-                    </div>
-                    <div class="serafin-row v" data-step="8">
-                      <span class="serafin-code">2.2.1.1</span>
-                      <div><strong>Soins & vie quotidienne</strong><span>Toilette, repas, plan de soin.</span></div>
-                    </div>
-                    <div class="serafin-row a" data-step="9">
-                      <span class="serafin-code">2.3.1.2</span>
-                      <div><strong>Éducatif & activités</strong><span>Ateliers, sorties, lien PP.</span></div>
-                    </div>
-                  </div>
-                </div>
+              <div class="glass-card card-pad" data-step="5">
+                <h3 class="card-title">Charge réelle valorisée</h3>
+                <p class="card-text">Rendre visible le travail quotidien de terrain.</p>
+              </div>
+              <div class="glass-card card-pad" data-step="6">
+                <h3 class="card-title">Pratiques harmonisées</h3>
+                <p class="card-text">Mêmes repères partagés entre équipes.</p>
               </div>
             </div>
 
-            <div class="live-demo-cue" data-step="10">
+            <div class="live-demo-cue" data-step="7">
               <div class="live-demo-cue-left">
                 <span class="live-dot" aria-hidden="true"></span>
                 <span class="live-demo-tag">Démo Orisha</span>
@@ -327,8 +294,8 @@
     <button class="glass-btn glass-btn-icon glass-btn-sm" id="pres-prev" type="button" title="Précédente (←)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
     </button>
-    <span id="pres-counter" style="font-size:12px;font-weight:700;padding:0 6px;font-variant-numeric:tabular-nums;">1 / 3</span>
-    <span id="pres-step" class="step-pill" style="height:24px;font-size:11px;padding:0 8px;">0/7</span>
+    <span id="pres-counter" style="font-size:12px;font-weight:700;padding:0 6px;font-variant-numeric:tabular-nums;">1 / 4</span>
+    <span id="pres-step" class="step-pill" style="height:24px;font-size:11px;padding:0 8px;">0/4</span>
     <button class="glass-btn glass-btn-icon glass-btn-sm" id="pres-next" type="button" title="Suivante (→ ou Espace)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
     </button>
@@ -340,7 +307,7 @@
   <div class="modal-backdrop" id="overview-modal" role="dialog" aria-modal="true" aria-label="Plan des diapositives">
     <div class="overview-shell glass-surface">
       <div class="modal-bar">
-        <strong>Plan de la présentation (3 diapositives)</strong>
+        <strong>Plan de la présentation (4 diapositives)</strong>
         <button class="glass-btn glass-btn-sm glass-btn-primary" id="ov-close" type="button">Fermer (Échap)</button>
       </div>
       <div class="overview-grid" id="overview-grid"></div>

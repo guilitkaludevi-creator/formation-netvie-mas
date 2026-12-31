@@ -1592,13 +1592,28 @@ body.presentation-mode .custom-del-btn {
 }
 .roadmap-grid-full .roadmap-top {
   width: 100%;
+  align-items: baseline;
   font-size: clamp(13.5px, 1.1vw, 16px);
+}
+.roadmap-grid-full .roadmap-top span:first-child {
+  font-size: clamp(18.5px, 1.65vw, 25px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+}
+.roadmap-grid-full .roadmap-top span:last-child {
+  font-size: clamp(12.5px, 1vw, 15px);
+  font-weight: 700;
+  opacity: 0.85;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .roadmap-grid-full .roadmap-item strong {
   width: 100%;
   text-align: center;
-  font-size: clamp(18.5px, 1.65vw, 25px);
-  line-height: 1.2;
+  font-size: clamp(13.5px, 1.1vw, 16.5px);
+  font-weight: 700;
+  line-height: 1.25;
 }
 .roadmap-grid-full .roadmap-item span.desc {
   flex: 1 1 auto;
@@ -1735,7 +1750,9 @@ body.presentation-mode .custom-del-btn {
   .cover-stat-stack .cover-stat strong { font-size: clamp(28px, 2.8vw, 40px); }
   .roadmap-grid-full .roadmap-item { padding: 12px 14px; gap: 6px; }
   .roadmap-grid-full .roadmap-top { font-size: 12.5px; }
-  .roadmap-grid-full .roadmap-item strong { font-size: clamp(16px, 1.45vw, 20px); }
+  .roadmap-grid-full .roadmap-top span:first-child { font-size: clamp(16px, 1.45vw, 20px); }
+  .roadmap-grid-full .roadmap-top span:last-child { font-size: 12px; }
+  .roadmap-grid-full .roadmap-item strong { font-size: 13px; }
   .roadmap-grid-full .roadmap-item span.desc { font-size: 13px; line-height: 1.34; }
   .rules-grid-full .glass-card { padding: 16px 18px; gap: 8px; }
   .rules-grid-full .flow-step-num { width: 42px; height: 42px; font-size: 20px; }

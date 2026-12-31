@@ -1600,7 +1600,9 @@ body.presentation-mode .custom-del-btn {
   line-height: 1.38;
   font-weight: 500;
   opacity: 0.92;
-  margin-top: auto;
+  margin: auto 0;
+  text-align: center;
+  width: 100%;
 }
 
 /* Slide 3: Rules — 3 tall balanced cards + large SI strip */

@@ -1586,23 +1586,32 @@ body.presentation-mode .custom-del-btn {
 .roadmap-grid-full .roadmap-item {
   padding: clamp(16px, 2.2vh, 26px) clamp(16px, 1.6vw, 24px);
   justify-content: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 10px;
 }
 .roadmap-grid-full .roadmap-top {
+  width: 100%;
   font-size: clamp(13.5px, 1.1vw, 16px);
 }
 .roadmap-grid-full .roadmap-item strong {
+  width: 100%;
+  text-align: center;
   font-size: clamp(18.5px, 1.65vw, 25px);
   line-height: 1.2;
 }
 .roadmap-grid-full .roadmap-item span.desc {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 0;
   font-size: clamp(14px, 1.12vw, 17px);
   line-height: 1.38;
   font-weight: 500;
   opacity: 0.92;
-  margin: auto 0;
-  text-align: center;
-  width: 100%;
 }
 
 /* Slide 3: Rules — 3 tall balanced cards + large SI strip */
